@@ -142,7 +142,7 @@ def test_flight_questions_it_does_not_cover_go_to_the_ai(question):
 def test_the_explanation_shows_each_step_and_every_answer():
     answer = make_answer("A stone is thrown horizontally from a cliff 45 m high with a speed of 15 m/s. "
                          "Find the time taken to reach the ground and how far from the cliff it lands. Take g = 10 m/s².",
-                         tutor=lambda q: pytest.fail("the AI must not be called"))
+                         tutor=lambda q, history=(): pytest.fail("the AI must not be called"))
     assert answer.response_type == SOLVER
     text = answer.text
     assert "Thrown horizontally" in text and "u_y = 0" in text
@@ -154,7 +154,7 @@ def test_the_explanation_shows_each_step_and_every_answer():
 
 def test_a_range_only_answer_explains_the_time_it_needs():
     text = make_answer("A ball is kicked at 20 m/s at 30° above the horizontal. Find the range.",
-                       tutor=lambda q: pytest.fail("the AI must not be called")).text
+                       tutor=lambda q, history=(): pytest.fail("the AI must not be called")).text
     assert "**Time in the air (needed for the range)**" in text
     assert "u_x = u\\cos\\theta" in text
     assert f"- Horizontal range: **{20 ** 2 * math.sin(math.radians(60)) / G:.2f} m**" in text

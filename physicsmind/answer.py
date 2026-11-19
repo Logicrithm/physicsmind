@@ -11,9 +11,13 @@ from dataclasses import dataclass
 import math
 import re
 
+from .coaching import check_attempt, hint, hint_target, hints_given
+from .conversation import (ATTEMPT_CHECK, HINT, WANTS_HINT, WANTS_PRACTICE, WANTS_SOLUTION, checked_summary,
+                           history_for_ai,
+                           merged_clarification, practice_question, problem_in_play, student_attempt)
 from .projectile import solve_projectile
 from .reader import HEIGHT, NOT_MINE, RANGE, SOLVABLE, T_FLIGHT, T_TOP, UNCLEAR, Reading, _show, read_question
-from .tutor import LIMIT_REACHED, NOT_CONFIGURED, ask_tutor
+from .tutor import DAILY_CAP, LIMIT_REACHED, NOT_CONFIGURED, ask_tutor
 
 SOLVER, CLARIFICATION, AI_TUTOR, AI_UNAVAILABLE = "solver", "clarification", "ai_tutor", "ai_unavailable"
 AI_LIMIT = "ai_limit"  # this visitor has used their AI questions for the visit; the AI was not called
@@ -24,7 +28,7 @@ TOO_LONG_TEXT = (f"That message is too long for me (the limit is {MAX_QUESTION_C
                  "physics question, and split a long problem into its parts.")
 
 SOLVER_STILL_WORKS = ("Checked projectile questions (maximum height, time to the top, time of flight, range) still work, "
-                      "because they don't need the AI.")
+                      "and so do hints and checking your answers to them, because they don't need the AI.")
 UNAVAILABLE_TEXT = {
     NOT_CONFIGURED: ("I'm ready to help! The AI tutor isn't connected yet, so I can't answer general physics questions "
                      "here. " + SOLVER_STILL_WORKS + "\n\nTo connect it on your own computer, add a free Groq or OpenRouter "
@@ -32,6 +36,9 @@ UNAVAILABLE_TEXT = {
     LIMIT_REACHED: ("The free AI tutor has used up its answers for now. Free AI plans allow only a limited number of "
                     "answers a day, shared by everyone using PhysicsMind. " + SOLVER_STILL_WORKS +
                     " Please try your question again later or tomorrow."),
+    DAILY_CAP: ("PhysicsMind has used today's shared allowance of AI answers, so the AI tutor is resting until "
+                "tomorrow (UTC). " + SOLVER_STILL_WORKS + " Your conversation is still here, so you can carry on "
+                "with those now."),
 }
 FAILED_TEXT = ("The AI tutor couldn't be reached just now, so I can't answer this one. " + SOLVER_STILL_WORKS +
                " Please try again in a minute.")
@@ -46,35 +53,107 @@ class Answer:
     response_type: str   # saved with feedback, so a wrong answer can be traced to the part that gave it
     verification: str
     used_ai: bool = False  # the AI tutor was asked (it counts towards the visit's allowance)
+    # 0.5.0: what the conversation needs to remember about this reply (see physicsmind/conversation.py)
+    problem: str = ""    # the complete problem this reply is about; "" when there is none
+    summary: str = ""    # a short labelled line the AI sees instead of a checked reply's full working
+    ask: str = ""        # the quantity a checked attempt was compared with, so a hint helps with that one
 
 
-def make_answer(question: str, tutor=ask_tutor, ai_allowed: bool = True) -> Answer:
+CHECKED = "checked: SymPy result matches the direct formula"
+SOLVER_SOURCE = "PhysicsMind solver (SymPy)"
+
+
+def make_answer(question: str, tutor=ask_tutor, ai_allowed: bool = True, history: list[dict] | None = None) -> Answer:
+    """The reply to one message. `history` is the conversation so far (the app's messages, without this one).
+
+    In order: a reply to a clarifying question is joined to the question it answers; a request for a hint or the
+    worked solution, or a student's attempt, about a problem the solver can solve is answered by code; a complete
+    question goes to the reader as always; anything else goes to the AI tutor with the recent conversation.
+    The reader and the solver only ever see one complete problem text."""
+    history = history or []
     # Checked here as well as in the chat box, because a modified browser can skip the chat box's own limit.
     if len(question) > MAX_QUESTION_CHARS:
         return Answer(TOO_LONG_TEXT, "PhysicsMind", TOO_LONG, "not answered: message too long")
+
+    merged = merged_clarification(question, history)
+    if merged:
+        combined, reading = merged
+        return _from_reading(combined, reading, read_as=True)
+
+    problem = problem_in_play(history)
+    solved = _solve(problem) if problem else None
+    if solved:
+        reading, solution = solved
+        if WANTS_SOLUTION.search(question):
+            return Answer(f"*The worked solution, checked by PhysicsMind's solver, for:* {problem}\n\n"
+                          + explain(reading, solution), SOLVER_SOURCE, SOLVER, CHECKED, problem=problem,
+                          summary=checked_summary(problem, reading, solution))
+        if WANTS_HINT.search(question) and student_attempt(question) is None:
+            level = hints_given(history, problem) + 1
+            target = hint_target(history, problem)
+            return Answer(hint(reading, solution, level, target), "PhysicsMind solver's method", HINT,
+                          "hint from the checked method; no answer given", problem=problem, ask=target or "")
+        attempt = student_attempt(question)
+        if attempt:
+            text, ask = check_attempt(attempt, problem, reading, solution)
+            return Answer(text, "PhysicsMind solver (SymPy)", ATTEMPT_CHECK,
+                          "checked: compared with the solver's checked result", problem=problem,
+                          summary=f"[Checked by PhysicsMind's solver] The student answered {attempt.written}. "
+                                  + text.split("\n\n", 1)[-1].split(" Want a")[0],
+                          ask=ask or "")
+
     reading = read_question(question)
-    if reading.status == SOLVABLE:
-        solution = solve_projectile(reading)
-        if solution.ok:
-            return Answer(explain(reading, solution), "PhysicsMind solver (SymPy)", SOLVER,
-                          "checked: SymPy result matches the direct formula")
-        return Answer(f"I understood the question but couldn't confirm the answer, so I won't give a number. {solution.problem}",
-                      "PhysicsMind solver", CLARIFICATION, "no number given: calculation could not be checked")
-    if reading.status == UNCLEAR:
-        return Answer(clarify(reading), "PhysicsMind question check", CLARIFICATION, "no number given: question unclear")
+    if reading.status in (SOLVABLE, UNCLEAR) and not WANTS_PRACTICE.search(question):
+        return _from_reading(question, reading)
 
     note = ""
     if reading.on_topic and reading.status == NOT_MINE:
         note = (f"*The checked solver doesn't answer this one because {reading.reasons[0]}. "
                 f"The AI tutor answers instead, and its numbers are not checked.*\n\n")
     if not ai_allowed:
-        return Answer(note + AI_LIMIT_TEXT, "PhysicsMind", AI_LIMIT, "not answered: visit's AI questions used")
-    answer, model, error = tutor(question)
+        return Answer(note + AI_LIMIT_TEXT, "PhysicsMind", AI_LIMIT, "not answered: visit's AI questions used",
+                      problem=problem)
+    context = history_for_ai(question, history)
+    answer, model, error = tutor(question, context)
     if error:
         return Answer(note + UNAVAILABLE_TEXT.get(error, FAILED_TEXT), model or "Not connected", AI_UNAVAILABLE,
-                      "not answered: AI tutor unavailable", used_ai=error != NOT_CONFIGURED)
-    return Answer(note + streamlit_math(tidy_text(answer)), model or "unknown", AI_TUTOR, "LLM response; not independently verified",
-                  used_ai=True)
+                      "not answered: AI tutor unavailable", used_ai=error != NOT_CONFIGURED, problem=problem)
+    text = note + streamlit_math(tidy_text(answer))
+    # Which problem the conversation is about after this reply: a practice question the AI just set; else the same
+    # problem if this was a follow-up; else none (a new topic), so an older problem can't be checked by mistake.
+    follows_on = bool(context) and bool(problem)
+    new_problem = practice_question(answer) or (problem if follows_on else "")
+    if follows_on and solved:
+        reading, solution = solved
+        text += ("\n\n*✅ PhysicsMind's checked result for this problem: "
+                 + checked_summary(problem, reading, solution).split("Results: ", 1)[1]
+                 + " Any other number in the reply above comes from the AI and is not checked.*")
+    return Answer(text, model or "unknown", AI_TUTOR, "LLM response; not independently verified", used_ai=True,
+                  problem=new_problem)
+
+
+def _solve(problem: str):
+    """(reading, solution) when the checked solver can answer this problem, else None."""
+    reading = read_question(problem)
+    if reading.status != SOLVABLE:
+        return None
+    solution = solve_projectile(reading)
+    return (reading, solution) if solution.ok else None
+
+
+def _from_reading(problem: str, reading: Reading, read_as: bool = False) -> Answer:
+    """The reply for a complete problem text the reader has read: solved, or a clarifying question."""
+    prefix = f"*I read this as:* {problem}\n\n" if read_as else ""
+    if reading.status == SOLVABLE:
+        solution = solve_projectile(reading)
+        if solution.ok:
+            return Answer(prefix + explain(reading, solution), SOLVER_SOURCE, SOLVER, CHECKED, problem=problem,
+                          summary=checked_summary(problem, reading, solution))
+        return Answer(prefix + "I understood the question but couldn't confirm the answer, so I won't give a number. "
+                      + solution.problem, "PhysicsMind solver", CLARIFICATION,
+                      "no number given: calculation could not be checked")
+    return Answer(prefix + clarify(reading), "PhysicsMind question check", CLARIFICATION,
+                  "no number given: question unclear", problem=problem)
 
 
 _POWER = {"¹": "", "²": "²", "1": "", "2": "²"}
@@ -154,7 +233,7 @@ def clarify(reading: Reading) -> str:
     lines += [f"- {reason}" for reason in reading.reasons]
     if reading.understood:
         lines += ["", "**What I understood so far**", ""] + [f"- {item}" for item in reading.understood]
-    lines += ["", "Send the whole question again with that detail and I'll solve it step by step."]
+    lines += ["", "Just reply with that detail (for example “straight up” or “at 30°”) and I'll solve it step by step."]
     return "\n".join(lines)
 
 

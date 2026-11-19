@@ -16,14 +16,34 @@ APP = str(Path(__file__).resolve().parent.parent / "app.py")
 # --- The instructions ---
 
 def test_the_instructions_ask_for_short_plain_answers_for_school_students():
-    for rule in ("school students", "under 200 words", "No tables", "m/s, m/s², kg, N", "what each symbol means",
+    for rule in ("school students", "under 200 words", "m/s, m/s², kg, N", "what each symbol means",
                  "ask one short question instead of guessing", "Want a worked example"):
         assert rule in SYSTEM_PROMPT, rule
 
 
+def test_the_instructions_teach_instead_of_forcing_one_template():
+    # 0.5: the live check of 0.4.0 found a requested table refused, unexplained terms, an empty kinetic-energy "why"
+    # and idea answers ending with a bold "Answer:" line.
+    for rule in ("Follow any format the student asks for, including tables", "Explain every technical word",
+                 "Give the physical reason a formula works", "the ½ in ½mv²", 'No "Answer:" line',
+                 "If you are not sure, say so"):
+        assert rule in SYSTEM_PROMPT, rule
+    assert "No tables" not in SYSTEM_PROMPT
+
+
+def test_the_instructions_cover_the_conversation():
+    for rule in ("explain the same idea again in a new way", "Never change or contradict them",
+                 "never the answer itself", "**Practice question:**", "answer it on its own and ignore the earlier topic"):
+        assert rule in SYSTEM_PROMPT, rule
+
+
+def test_the_instructions_stay_short_because_they_are_sent_with_every_message():
+    assert len(SYSTEM_PROMPT) <= 3200
+
+
 def test_a_calculation_lists_what_is_given_first_and_gives_its_result_only_at_the_end():
     # Before this rule the AI opened with a result, sometimes wrong ("75 W", then 300 W further down).
-    calculation = SYSTEM_PROMPT.split("A. A CALCULATION")[1].split("B. A QUESTION ABOUT AN IDEA")[0]
+    calculation = SYSTEM_PROMPT.split("A CALCULATION")[1].split("ANYTHING ELSE")[0]
     assert 'Begin with "Given:"' in calculation
     assert "Do not write any result yet" in calculation
     assert "Only after the last step, write the result once, in bold" in calculation
@@ -66,7 +86,7 @@ def test_units_that_are_not_speeds_are_left_alone():
 
 def test_the_ai_answer_a_student_sees_is_cleaned_up():
     answer = make_answer("Explain momentum in simple words.",
-                         tutor=lambda q: ("*Mass in kg\nspeed in m s⁻¹, a “key’’ idea.", "test-model", None))
+                         tutor=lambda q, history=(): ("*Mass in kg\nspeed in m s⁻¹, a “key’’ idea.", "test-model", None))
     assert answer.response_type == AI_TUTOR
     assert answer.text == "- Mass in kg\nspeed in m/s, a “key” idea."
 

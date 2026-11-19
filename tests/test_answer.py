@@ -7,7 +7,7 @@ class FakeTutor:
     def __init__(self, reply=("An answer from the AI.", "test-model", None)):
         self.reply, self.questions = reply, []
 
-    def __call__(self, question):
+    def __call__(self, question, history=()):
         self.questions.append(question)
         return self.reply
 

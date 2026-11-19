@@ -129,6 +129,27 @@ How today's design fits, and what it will need:
 - Still true: AI answers are not checked. They are shorter and clearer, but one in ten "why" explanations was still
   loosely worded (kinetic energy), and answers vary from run to run.
 
+### Live check of 0.4.0 (19 Nov 2026, physicsmind.streamlit.app, label "0.4.0 · b50ada7")
+- The app had gone to sleep both times it was opened (17 and 19 Nov): nobody visited in between, so there is no new
+  tester feedback yet.
+- Checked solver, unchanged: 20.41 m (straight up at 20 m/s), 2.04 s and 35.35 m (20 m/s at 30°), each labelled
+  "checked"; the unclear "thrown at 20 m/s" got a question back and no number.
+- AI tutor: correct, readable answers for kinetic energy and acceleration, all labelled "not independently
+  verified"; 0 raw "$" in any answer; 375 px phone width with no sideways scrolling; the new feedback choices
+  ("Hard to read / looks broken", "Too long") shown in the live dropdown (no feedback was sent).
+- Teaching problems found:
+  - **Follow-ups fail.** Each message reaches the AI alone. "Can you explain that more simply?" got "which concept?";
+    "I think the answer is 5 m/s²" got "I'm not sure what problem you're working on"; "Give me a question to try",
+    asked after a talk about acceleration, gave a thrown-ball question.
+  - **A student's own request lost to the 0.4 rules:** "Compare speed, velocity and acceleration in a table" got no
+    table, because the instructions say "No tables".
+  - **Terms used without explaining them:** "scalar", "vector", "integrating the work".
+  - **The kinetic energy "why":** one 0.4 run said "the force needed to keep accelerating grows with speed", which
+    is wrong (a steady force is enough; the energy grows with v² because a faster object covers more distance while
+    the force acts on it). The live answer only said "comes from integrating the work", which explains nothing to
+    a school student.
+  - Idea answers sometimes end with a bold "Answer:" line copied from the calculation format.
+
 ## Evaluation set (15 Nov 2026)
 - 100 questions in `evals/questions.json`, written before PhysicsMind was run on them; expected heights worked out
   by hand and rechecked with plain arithmetic in `tests/test_eval.py`.
@@ -158,16 +179,34 @@ How today's design fits, and what it will need:
 - A reply to a clarification is not combined with the earlier question: the student sends the full question again.
 - The reader works by word patterns, so unusual wording can still be misread; it is built to refuse rather than
   guess, but it has only been tested on the questions in `tests/` and `evals/questions.json`.
-- General chat needs an OpenRouter key; free-model availability and quotas can change.
-- No image upload, broad RAG, simulations or adaptive learning yet. Conversation history is session-only.
+- General chat needs a free Groq or OpenRouter key; free-model availability and quotas can change.
+- The AI tutor sees only the latest message, never the conversation, so follow-ups ("explain that more simply",
+  "is my answer right?") fail. Conversation history is kept only for the visit, in the page.
+- No image upload, broad RAG, simulations or adaptive learning yet.
 
 ## Next tasks
-1. Keep reading testers' feedback (a CSV export) after each release; turn every wrong checked answer into a test
-   and an evaluation question, and re-run `python -m evals.readability` whenever the AI instructions change.
-2. Throws downward and drops (time to fall, range of a downward throw), then landing at another level.
-3. Straight-line constant-acceleration questions (the solver already supports u, v, a, s, t).
-4. Independent checking of AI tutor answers where a formula applies.
-5. Image input and visual learning later.
+**0.5.0 — learning through a conversation: planned, not started** (agreed direction 19 Nov 2026; plan in
+`docs/plan-0.5.md`, student test in `docs/student-test-0.5.md`). Follow-ups that use the conversation, clarification
+replies and "what if" changes routed to the checked solver, students' attempts checked by the solver where it can,
+rewritten teaching instructions (terms explained, why formulas work, requested formats respected, kinetic energy
+corrected), token logging and limits, and a 15-conversation + 20-concept evaluation.
+
+Found while planning (19 Nov 2026):
+- Joining a clarification reply to its question needs no AI: in a probe, 9 of 11 replies became solvable with
+  the right numbers; the other 2 asked again.
+- Measured AI cost: 931 tokens for a question alone, 1,753 for a follow-up carrying 3 full exchanges.
+- **Not confirmed:** whether Groq's free plan has a 200,000-tokens-a-day limit for this model (its page lists it
+  in a table that may be the paid plan). If it does, it allows about 150 follow-up answers a day for everyone.
+- The feedback table needs no change: a follow-up's feedback can carry its earlier question in `question`.
+
+Later, in roughly this order (adjust as testing teaches us): 0.6 guided solving (hints, step-by-step help,
+reveal the solution gradually; needs explanations split into steps); 0.7 practice and assessment (similar
+questions, checked attempts, difficulty that follows the student, recurring mistakes); later visuals, simulations
+and topic progress (no generic dashboard). Alongside: throws downward and drops, landing at another level,
+straight-line motion in the checked solver, and reading testers' feedback (a CSV export) after every release.
+
+Until then, keep reading testers' feedback after each release; turn every wrong checked answer into a test and an
+evaluation question, and re-run `python -m evals.readability` whenever the AI instructions change.
 
 ## Token/cost policy
 - Use Python/SymPy for deterministic work; a clarification never calls the AI.

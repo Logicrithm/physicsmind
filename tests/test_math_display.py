@@ -59,7 +59,7 @@ def test_inline_maths_becomes_single_dollars():
 
 
 def test_the_ai_answer_shown_to_the_student_is_converted():
-    answer = make_answer("Why does a projectile follow a curved path?", tutor=lambda q: (REAL_ANSWER, "test-model", None))
+    answer = make_answer("Why does a projectile follow a curved path?", tutor=lambda q, history=(): (REAL_ANSWER, "test-model", None))
     assert blocks_are_well_formed(answer.text) and r"\[" not in answer.text
 
 
@@ -68,7 +68,7 @@ def test_the_solvers_own_formulas_each_open_and_close_on_their_line():
     for question in ("A projectile is fired at 30 m/s at 45°. Find the maximum height, the time of flight and the range.",
                      "A stone is thrown horizontally from a cliff 45 m high at 15 m/s. Find the time of flight and the range.",
                      "A ball is thrown up at 10 m/s from the roof of a 15 m building. Find the maximum height above the ground."):
-        text = make_answer(question, tutor=lambda q: (_ for _ in ()).throw(AssertionError("AI called"))).text
+        text = make_answer(question, tutor=lambda q, history=(): (_ for _ in ()).throw(AssertionError("AI called"))).text
         assert "$$" in text and all(line.count("$$") % 2 == 0 for line in text.splitlines()), question
         assert not re.search(r"^\s*\$\$[^$\n]*$", text, flags=re.M), question
 

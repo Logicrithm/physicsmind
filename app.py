@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from physicsmind.about import ABOUT, TITLE as ABOUT_TITLE
 from physicsmind.answer import MAX_QUESTION_CHARS, make_answer
 from physicsmind.config import use_only_own_keys, whole_number
+from physicsmind.conversation import feedback_question
 from physicsmind.feedback import FeedbackNotSaved, choose_store
 from physicsmind.version import app_version
 
@@ -355,12 +356,14 @@ if pending:
     user_prompt = pending
 
 if user_prompt:
+    # The conversation so far, from this visitor's own session only (0.5.0). "New chat" empties it.
+    earlier = list(st.session_state.messages)
     st.session_state.messages.append({"role": "user", "content": user_prompt})
     with st.chat_message("user", avatar="🧑‍🚀"):
         st.markdown(user_prompt)
     with st.chat_message("assistant", avatar="⚛️"):
         with st.spinner("Thinking it through… ✨"):
-            answer = make_answer(user_prompt, ai_allowed=st.session_state.ai_used < AI_PER_VISIT)
+            answer = make_answer(user_prompt, ai_allowed=st.session_state.ai_used < AI_PER_VISIT, history=earlier)
         if answer.used_ai:
             st.session_state.ai_used += 1
         st.markdown(answer.text)
@@ -370,11 +373,14 @@ if user_prompt:
         "role": "assistant",
         "content": answer.text,
         "id": str(uuid.uuid4()),
-        "question": user_prompt,
+        "question": feedback_question(user_prompt, earlier),
         "model": answer.source,
         "verification": answer.verification,
         "response_type": answer.response_type,
         "app_version": VERSION,
+        "problem": answer.problem,
+        "summary": answer.summary,
+        "ask": answer.ask,
     })
     st.rerun()
 
