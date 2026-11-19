@@ -38,7 +38,19 @@ REFERS_BACK = re.compile(
     r"\b(?:that|this|these|those|it|its|it's|they|them|their|the same|above|previous|earlier|last one|again|more|"
     r"simpler|simply|easier|another|instead|example|understand|understood|confus\w*|lost|still|"
     r"don'?t get|didn'?t get|not clear|unclear|hint|clue|solution|answer|step|steps|next|continue|go on|"
-    r"what about|and if|also|but)\b", re.I)
+    r"what about|and if|what if|also|but|there|then|in that case|squared?|half|table|"
+    r"stands? for|(?:do|did) you mean|you said|like i'?m|eli5|"
+    r"the (?:formula|equation|bottom|top|first|second|last|graph|example|unit|units|symbol|symbols|letter|"
+    r"derivation|proof|reason|number|value|result|half|square|power|\d+))\b"
+    r"(?!\s+(?:for|of)\s+(?!it\b|that\b|this\b))", re.I)   # "the formula for electrical power" names a new subject
+# Words too common to show that two questions share a subject (see same_subject).
+COMMON_WORDS = {"what", "when", "where", "which", "does", "with", "from", "that", "this", "about", "there", "have",
+                "explain", "please", "give", "question", "mean", "means", "like", "would", "could", "should",
+                "your", "into", "make", "more", "some", "many", "much", "also", "then", "than", "them", "they",
+                "between", "difference", "show", "tell", "know", "want", "work", "works", "happen", "happens",
+                "example", "simple", "simply", "physics", "thing", "things", "really", "just", "it's", "isn't",
+                "doesn't", "different", "same", "other", "something", "anything", "kind", "type", "used", "using",
+                "find", "calculate", "value", "answer", "define", "describe", "meaning", "it", "is", "are"}
 ATTEMPT_WORDS = re.compile(
     r"\b(?:i think|i got|i get|i'm getting|im getting|i found|i calculated|i worked out|my answer|is it|"
     r"is the answer|answer is|it is|it's|its|comes to|equals|i have)\b|=", re.I)
@@ -73,6 +85,18 @@ def refers_back(message: str) -> bool:
     "What is momentum?" names its own subject, so it doesn't."""
     words = [w.lower() for w in re.findall(r"[A-Za-z']+", message)]
     return bool(REFERS_BACK.search(message)) or not [w for w in words if w not in FILLER]
+
+
+def _subject_words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z']{4,}", (text or "").lower()) if w not in COMMON_WORDS}
+
+
+def same_subject(message: str, history: list[dict]) -> bool:
+    """The message shares a subject word with the student's last question or the problem being discussed:
+    "What would the energy be for a 2 kg ball?" after "What is kinetic energy?" (a probe of 57 follow-ups on
+    19 Nov 2026 found 20 that lost the conversation because they had no back-reference word)."""
+    last_question = next((m.get("content", "") for m in reversed(history) if m.get("role") == "user"), "")
+    return bool(_subject_words(message) & _subject_words(last_question + " " + problem_in_play(history)))
 
 
 # Asking for a question to practise on. Read before the question reader, which would otherwise take "give me a
@@ -130,9 +154,43 @@ def problem_in_play(history: list[dict]) -> str:
 
 
 def practice_question(text: str) -> str:
-    """The practice question an AI reply gives, marked "**Practice question:**" as its instructions ask."""
+    """The practice question an AI reply gives, marked "**Practice question:**" as its instructions ask.
+
+    The question can run over several paragraphs ("...above the horizontal. Take g = 9.8 m/s²." then, after a
+    blank line, "Calculate the total time..."; final live run, 19 Nov 2026): every paragraph up to the closing offer
+    ("Want a worked example...?") or a hint/answer heading belongs to it, three at most."""
     match = PRACTICE_MARK.search(text or "")
-    return re.sub(r"\s+", " ", match.group(1)).strip() if match else ""
+    if not match:
+        return ""
+    paragraphs = re.split(r"\n\s*\n", text[match.start(1):])
+    kept = []
+    for paragraph in paragraphs[:3]:
+        if kept and AFTER_QUESTION.match(paragraph):
+            break
+        kept.append(paragraph)
+    return plain_maths(re.sub(r"\s+", " ", " ".join(kept)).strip())
+
+
+# Where a practice question ends: the AI's closing offer, or a heading such as "**Hint:**" or "**Answer:**".
+AFTER_QUESTION = re.compile(r"\s*[*_]*\s*(?:want|would you|do you|shall i|let me know|need a|try it|good luck|"
+                            r"hint|answer|solution|tip|note)\b", re.I)
+
+
+def plain_maths(text: str) -> str:
+    r"""The AI writes its practice questions with LaTeX ("$15\ \text{m/s}$", "$35^\circ$") even when asked not to,
+    and the question reader cannot read that, so answers to them went unchecked (C07 and C08 in the live 0.5
+    evaluation, 19 Nov 2026). This turns simple maths back into plain text: "15 m/s", "35°", "g = 9.8 m/s²"."""
+    text = re.sub(r"\^\s*\{?\s*\\circ\s*\}?", "°", text)
+    text = re.sub(r"\\(?:text|mathrm|mathit|operatorname)\s*\{([^{}]*)\}", r"\1", text)
+    text = re.sub(r"\^\s*\{?\s*2\s*\}?", "²", text)
+    text = re.sub(r"\^\s*\{?\s*3\s*\}?", "³", text)
+    text = re.sub(r"\\[ ,;:!]|~", " ", text)
+    text = re.sub(r"\\(?:times|cdot)", "×", text)
+    text = re.sub(r"\\(?:approx)", "≈", text)
+    text = re.sub(r"\\theta", "θ", text)
+    text = re.sub(r"\\[()\[\]]", "", text)          # \( g = 9.8 \) and \[ ... \] (Groq, 19 Nov 2026)
+    text = text.replace("$", "")
+    return re.sub(r"[ \t]+", " ", text).strip()
 
 
 @dataclass
@@ -197,7 +255,10 @@ def history_for_ai(message: str, history: list[dict]) -> list[dict]:
     - Otherwise the last EXCHANGES_FOR_AI exchanges, each cut short; a checked reply is replaced by its labelled
       summary, so the AI sees the checked numbers but not pages of working; at most HISTORY_CHARS in all.
     """
-    if not history or (is_new_question(message) and not refers_back(message) and student_attempt(message) is None):
+    # A practice request always gets the conversation: "Give me a question to try" means on the topic being
+    # discussed (found live on 19 Nov 2026: without it the AI set a thrown-ball question after a talk on acceleration).
+    if not history or (is_new_question(message) and not refers_back(message) and student_attempt(message) is None
+                       and not WANTS_PRACTICE.search(message) and not same_subject(message, history)):
         return []
     turns: list[dict] = []
     for m in history:

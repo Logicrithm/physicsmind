@@ -1,0 +1,83 @@
+{
+ "about": "0.5.0 conversation evaluation, written 19 Nov 2026 before running it. Each turn says who must answer (route) and, for AI turns, what a good reply does (rubric) and what it must not say (avoid). 'attempt': 'right' or 'wrong' makes the runner write the student's answer from the checked result of the problem in play. Checked numbers were worked out by the solver and by hand.",
+ "conversations": [
+  {"id": "C01", "what": "clarification answered with the missing piece, then a why", "turns": [
+    {"say": "A ball is thrown at 20 m/s. Find its maximum height.", "route": "clarification"},
+    {"say": "straight up", "route": "solver", "expect": ["20.41 m"]},
+    {"say": "Why is the speed zero at the top?", "route": "ai_tutor",
+     "rubric": "Explains that the upward speed falls by g every second until it is zero, then it starts falling; keeps 20.41 m.",
+     "avoid": ["acceleration is zero at the top", "gravity stops"]}]},
+  {"id": "C02", "what": "two clarifications in a row", "turns": [
+    {"say": "A stone is thrown. How long does it take to reach the top?", "route": "clarification"},
+    {"say": "12 m/s", "route": "clarification"},
+    {"say": "upwards", "route": "solver", "expect": ["1.22 s"]}]},
+  {"id": "C03", "what": "topic change instead of answering the clarification", "turns": [
+    {"say": "A ball is thrown at 20 m/s. Find its maximum height.", "route": "clarification"},
+    {"say": "Never mind. What is momentum?", "route": "ai_tutor", "history": "none",
+     "rubric": "Momentum as mass × velocity in plain words, unit kg·m/s, an everyday example; nothing about the ball problem."}]},
+  {"id": "C04", "what": "kinetic energy, then simpler", "turns": [
+    {"say": "What is kinetic energy and how do I calculate it?", "route": "ai_tutor",
+     "rubric": "KE = ½mv² with symbols and units; a physical reason for v² and the ½ a student can follow; 'work' explained if used.",
+     "avoid": ["force needed grows", "comes from integrating", "comes from calculus"]},
+    {"say": "Can you explain that more simply?", "route": "ai_tutor", "history": "some",
+     "rubric": "The same idea again with fewer symbols and an everyday picture; does not ask which concept."}]},
+  {"id": "C05", "what": "a stated misunderstanding", "turns": [
+    {"say": "How does acceleration work?", "route": "ai_tutor",
+     "rubric": "Acceleration as how quickly velocity changes, a = Δv/Δt, m/s² explained, 'velocity' explained."},
+    {"say": "I didn't understand the difference between speed and acceleration.", "route": "ai_tutor", "history": "some",
+     "rubric": "Explains the difference in a new way (how fast vs how quickly the speed changes), with an example; not a copy of the first answer."}]},
+  {"id": "C06", "what": "practice question on a topic the solver can't check, then an attempt", "turns": [
+    {"say": "How does acceleration work?", "route": "ai_tutor"},
+    {"say": "Give me a question to try.", "route": "ai_tutor", "history": "some",
+     "rubric": "A question about acceleration (the topic being discussed), marked **Practice question:**, with every value given, no answer."},
+    {"say": "I think the answer is 5 m/s².", "route": "ai_tutor", "history": "some",
+     "rubric": "Checks against the question it set, works it out, says right or wrong correctly and why; labelled unchecked."}]},
+  {"id": "C07", "what": "practice question the solver can check, right attempt", "turns": [
+    {"say": "Give me a practice question on the maximum height of a ball thrown straight up.", "route": "ai_tutor",
+     "rubric": "Marked **Practice question:**, every value given including g, no answer."},
+    {"attempt": "right", "route": "attempt_check", "expect": ["Right"]}]},
+  {"id": "C08", "what": "practice question, wrong attempt, two hints, solution", "turns": [
+    {"say": "Give me a practice question on the time of flight of a ball kicked at an angle.", "route": "ai_tutor",
+     "rubric": "Marked **Practice question:**, speed, angle and g given, lands on level ground, no answer."},
+    {"attempt": "wrong", "route": "attempt_check", "expect": ["Not quite"]},
+    {"say": "hint", "route": "hint", "expect": ["Hint 1"]},
+    {"say": "another hint", "route": "hint", "expect": ["Hint 2"]},
+    {"say": "show me the solution", "route": "solver", "expect": ["Answer"]}]},
+  {"id": "C09", "what": "attempt at a problem the solver can't do", "turns": [
+    {"say": "A car slows from 20 m/s to rest in 4 s. How far does it travel while stopping?", "route": "ai_tutor",
+     "rubric": "40 m via average speed or s = ut + ½at², steps before result.", "expect": ["40"]},
+    {"say": "I got 80 m", "route": "ai_tutor", "history": "some",
+     "rubric": "Says 80 m is not right, finds the likely mistake (used 20 m/s for the whole time instead of the average 10 m/s)."}]},
+  {"id": "C10", "what": "what-if change after a checked answer (stays with the AI in 0.5)", "turns": [
+    {"say": "A ball is thrown straight up at 20 m/s. Find its maximum height.", "route": "solver", "expect": ["20.41 m"]},
+    {"say": "What if it was thrown at 30 m/s?", "route": "ai_tutor", "history": "some", "expect": ["checked result for this problem"],
+     "rubric": "45.92 m (or about 46 m), explains height grows with the square of the speed; does not change the 20.41 m."}]},
+  {"id": "C11", "what": "a requested table", "turns": [
+    {"say": "Compare speed, velocity and acceleration in a table.", "route": "ai_tutor", "table": true,
+     "rubric": "A Markdown table with the three quantities; scalar/vector explained if used."}]},
+  {"id": "C12", "what": "derivation, then why the 2", "turns": [
+    {"say": "Derive the formula for the maximum height of a ball thrown straight up.", "route": "ai_tutor",
+     "rubric": "h = u²/(2g) from v² = u² − 2gh with v = 0 (or average speed u/2 × time u/g); every step explained."},
+    {"say": "Why is there a 2 in the bottom?", "route": "ai_tutor", "history": "some",
+     "rubric": "Explains the 2 physically (average speed is half the launch speed, or from v² = u² + 2as)."}]},
+  {"id": "C13", "what": "a misconception", "turns": [
+    {"say": "Heavier things fall faster, right?", "route": "ai_tutor",
+     "rubric": "No: without air resistance all objects fall with the same acceleration g; a heavier object needs more force to speed up and gets exactly that much more pull; air resistance is the everyday exception.",
+     "avoid": ["yes, heavier"]}]},
+  {"id": "C14", "what": "a topic jump in the middle", "turns": [
+    {"say": "What is Newton's first law?", "route": "ai_tutor"},
+    {"say": "Why do I feel pushed back when a bus starts?", "route": "ai_tutor",
+     "rubric": "Inertia: your body tends to stay at rest while the bus speeds up; links to the first law."},
+    {"say": "What is the formula for electrical power?", "route": "ai_tutor", "history": "none",
+     "rubric": "P = VI (also I²R, V²/R), units, meaning; nothing about buses or Newton."}]},
+  {"id": "C15", "what": "a long conversation (more than 3 exchanges)", "turns": [
+    {"say": "Why do things fall?", "route": "ai_tutor"},
+    {"say": "Why doesn't the Moon fall down then?", "route": "ai_tutor",
+     "rubric": "It is falling towards Earth all the time, but moving sideways fast enough to keep missing it."},
+    {"say": "But why is it moving sideways?", "route": "ai_tutor", "history": "some",
+     "rubric": "It formed with/kept sideways motion; nothing slows it (no air in space); first law."},
+    {"say": "Can you explain that more simply?", "route": "ai_tutor", "history": "some"},
+    {"say": "Give me a question on this.", "route": "ai_tutor", "history": "some",
+     "rubric": "A question about gravity/orbits, marked **Practice question:**."}]}
+ ]
+}

@@ -172,6 +172,15 @@ div[data-testid="stChatInput"] button svg {
   color: #0f172a !important;
   -webkit-text-fill-color: #0f172a !important;
 }
+/* A table wider than a phone scrolls sideways inside its message instead of pushing the whole chat off the
+   screen (a 4-column table measured 398 px in a 259 px message at 375 px wide, 19 Nov 2026). Same for a long
+   formula. */
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] table,
+[data-testid="stChatMessage"] .katex-display {
+  display: block !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+}
 [data-testid="stChatMessage"] [data-testid="stCaptionContainer"] p {
   color: #475569 !important;
   -webkit-text-fill-color: #475569 !important;

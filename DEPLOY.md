@@ -72,8 +72,9 @@ used here even though it is set on this computer.
 
 ## Reading the feedback
 In Supabase **Table Editor → response_feedback**, sort by `created_at`. Filter `rating = not_helpful` to see the
-complaints. `response_type` says which part answered (`solver`, `clarification`, `ai_tutor`, `ai_unavailable`
-or `ai_limit`), and `app_version` says which release gave the answer.
+complaints. `response_type` says which part answered (`solver`, `clarification`, `attempt_check`, `hint`, `ai_tutor`,
+`ai_unavailable` or `ai_limit`), and `app_version` says which release gave the answer. For a follow-up, `question`
+also holds the message it followed.
 
 ## Security checklist
 What protects the app, and what you must keep doing:
@@ -94,8 +95,11 @@ What protects the app, and what you must keep doing:
   `service_role` / secret key anywhere in PhysicsMind.
 
 Built into the app:
-- Questions over 1,500 characters are refused before anything runs. Each visit may ask 10 AI questions and send
-  40 pieces of feedback. Long text is cut before it is stored.
+- Questions over 1,500 characters are refused before anything runs. Each visit may ask 10 AI questions (the
+  `AI_QUESTIONS_PER_VISIT` setting) and send 40 pieces of feedback; the whole app has a daily AI allowance (below).
+  Long text is cut before it is stored.
+- Each visitor's conversation lives only in their own page session; the AI sees at most their last 3 exchanges,
+  cut short. Nothing from the conversation is saved, except a rated reply with the message it followed.
 - Visitors never see error details, code or file paths. The developer menu is hidden.
 - Text from visitors and from the AI is shown as plain formatted text, never as HTML.
 - Keys never reach the browser, and technical errors are logged with keys removed.
@@ -105,9 +109,19 @@ Built into the app:
 ## Limits to know about
 - **AI answers are shared.** Groq's free plan allows 1,000 answers a day on `openai/gpt-oss-120b` (and 8,000 tokens a
   minute, so a burst of long answers can briefly spill over to OpenRouter), and OpenRouter's free models 50 a day
-  for the whole account. These are 15 Nov 2026 figures; providers change them. Each visit may ask
-  `AI_QUESTIONS_PER_VISIT` AI questions. Reloading the page starts a new visit, so this slows heavy use rather
-  than stopping it. Checked projectile answers and clarifications never use the AI.
+  for the whole account. These are 15 Nov 2026 figures; providers change them. Groq's limits page also lists
+  200,000 tokens a day for this model, but on 19 Nov 2026 the free account answered 321,016 tokens in one day
+  without refusing, so that figure does not seem to apply (confirm at https://console.groq.com/settings/limits while
+  signed in). An AI answer costs about 1,340 tokens on average. Each visit may ask `AI_QUESTIONS_PER_VISIT` AI
+  questions. Reloading the page starts a new visit, so this slows heavy use rather than stopping it. Checked
+  projectile answers, clarifications, replies to them, answer checks, hints and worked solutions never use the AI.
+- **The shared daily safeguard (0.5.0).** The whole app stops calling the AI for the rest of the day (UTC) after
+  `AI_TOKENS_PER_DAY` tokens (default 150,000) or `AI_ANSWERS_PER_DAY` answers (default 800); students then see a
+  plain message and everything that doesn't need the AI keeps working. The count is in the app's memory, so a
+  reboot starts it again. Each AI call writes one line to the app's log (Manage app → logs): tokens sent and
+  written, and today's totals. It never logs the question or the answer.
+- **Supervised student test:** set `AI_QUESTIONS_PER_VISIT = "20"` in Secrets for the test, and back to `"10"`
+  afterwards. Read the day's totals from the log lines before deciding on a permanent value.
 - **The app sleeps** after 12 hours with no visitors. The next visitor waits about a minute while it wakes.
 - **Testers' questions are stored.** The app asks them not to include personal details. It collects no names or
   emails.

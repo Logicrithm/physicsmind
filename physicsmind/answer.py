@@ -11,6 +11,7 @@ from dataclasses import dataclass
 import math
 import re
 
+from .arithmetic import note as arithmetic_note
 from .coaching import check_attempt, hint, hint_target, hints_given
 from .conversation import (ATTEMPT_CHECK, HINT, WANTS_HINT, WANTS_PRACTICE, WANTS_SOLUTION, checked_summary,
                            history_for_ai,
@@ -118,7 +119,11 @@ def make_answer(question: str, tutor=ask_tutor, ai_allowed: bool = True, history
     if error:
         return Answer(note + UNAVAILABLE_TEXT.get(error, FAILED_TEXT), model or "Not connected", AI_UNAVAILABLE,
                       "not answered: AI tutor unavailable", used_ai=error != NOT_CONFIGURED, problem=problem)
-    text = note + streamlit_math(tidy_text(answer))
+    # Units are tidied again after streamlit_math: "m s\(^{-1}\)" only becomes "m s$^{-1}$" there (live run, 19 Nov).
+    text = note + _school_units(streamlit_math(tidy_text(answer)))
+    sums_note = arithmetic_note(answer)   # a sum the AI got wrong, worked out by code (physicsmind/arithmetic.py)
+    if sums_note:
+        text += "\n\n" + sums_note
     # Which problem the conversation is about after this reply: a practice question the AI just set; else the same
     # problem if this was a follow-up; else none (a new topic), so an older problem can't be checked by mistake.
     follows_on = bool(context) and bool(problem)
@@ -160,6 +165,7 @@ _POWER = {"¹": "", "²": "²", "1": "", "2": "²"}
 _UNIT_PLAIN = re.compile(r"\b(km|cm|m)\s?[·⋅]?\s?(s|h)⁻([¹²])")
 _UNIT_LATEX = re.compile(r"\\(text|mathrm)\{\s*(km|cm|m)\s*(?:\\,|\\ |~|\s)?\s*(s|h)\s*\}\s*\^\s*\{\s*-\s*([12])\s*\}")
 _UNIT_LATEX_INSIDE = re.compile(r"\\(text|mathrm)\{\s*(km|cm|m)\s*(?:\\,|\\ |~|\s)?\s*(s|h)\s*\^\s*\{\s*-\s*([12])\s*\}\s*\}")
+_PER_AREA = re.compile(r"\b(N|kg|J)\s?[·⋅]?\s?m⁻([²³])")   # "N m⁻²", "kg m⁻³" (K10 in the live 0.5 run)
 _UNIT_SPLIT = re.compile(r"\b(km|cm|m)\s(s|h)\$\^\{-([12])\}\$")   # "m s$^{-1}$": the power alone in maths
 
 
@@ -168,7 +174,8 @@ def _school_units(text: str) -> str:
     latex = lambda m: f"\\{m[1]}{{{m[2]}/{m[3]}}}" + ("^2" if m[4] == "2" else "")  # noqa: E731
     text = _UNIT_LATEX.sub(latex, text)
     text = _UNIT_LATEX_INSIDE.sub(latex, text)
-    return _UNIT_SPLIT.sub(lambda m: f"{m[1]}/{m[2]}{_POWER[m[3]]}", text)
+    text = _UNIT_SPLIT.sub(lambda m: f"{m[1]}/{m[2]}{_POWER[m[3]]}", text)
+    return _PER_AREA.sub(lambda m: f"{m[1]}/m{m[2]}", text)
 
 
 def tidy_text(text: str) -> str:
@@ -211,6 +218,10 @@ def streamlit_math(text: str) -> str:
         latex = _one_line(match.group(1) if match.group(1) is not None else match.group(2))
         line_start = text.rfind("\n", 0, match.start()) + 1
         indent = re.match(r"[ \t]*", text[line_start:]).group()
+        if text[line_start:].lstrip().startswith("|"):
+            # Inside a table row a block would split the row over several lines and break the table (a requested
+            # table in the live 0.5 evaluation, 19 Nov 2026), so the formula stays inline there.
+            return f"${latex}$"
         return f"\n\n{indent}$$\n{indent}{latex}\n{indent}$$\n\n"
 
     converted = DISPLAY_MATH.sub(block, text)

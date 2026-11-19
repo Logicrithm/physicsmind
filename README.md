@@ -9,7 +9,12 @@ A friendly, chat-style physics learning prototype for Windows.
   range, alone or together; straight up, at an angle or horizontally from a height. A question reader converts
   units (km/h, cm/s, degrees, radians...), works out what each number means, checks the formulas apply, and each
   answer is worked out two ways (SymPy and a direct formula) that must agree.
-  When a question is unclear it asks instead of guessing.
+  When a question is unclear it asks instead of guessing, and the student can reply with just the missing piece.
+- Conversation (0.5): a student's answer to a problem the solver can solve is checked by code; hints follow the
+  solver's method without giving the answer; "show me the solution" gives the checked working. The AI tutor sees
+  the last few messages, so follow-ups such as "explain that more simply" or "give me a question to try" work.
+  A practice question it sets is read by the checked solver when it can be, so the student's answer to it is checked
+  by code. Plain sums in an AI answer ("(650/450)⁴ ≈ 10") are worked out by code and a wrong one is pointed out.
 - Optional free AI tutor for general physics questions: Groq first, OpenRouter as the second choice, with a
   per-visit allowance so the free daily answers last. It is labelled unchecked.
 - Feedback after each answer, saved with the part that answered and the app version: in SQLite on this
@@ -75,9 +80,16 @@ python -m pytest -q
 - Other numerical problems are not yet automatically parsed into solver inputs.
 - AI answers are asked to be short and plain (`physicsmind/tutor.py`), but they are not checked and vary from run to
   run. `python -m evals.readability` measures them (it uses about 10 real AI answers, so it is run by hand).
+- The AI sees only the last 3 exchanges, cut short, and none when a complete new question starts a new topic.
+  The whole app has a daily AI allowance (`AI_TOKENS_PER_DAY`, `AI_ANSWERS_PER_DAY`; see DEPLOY.md).
+  `python -m evals.converse --offline` checks who answers each turn of 15 scripted conversations (free, part of
+  the tests); `--live` runs them and 20 concept questions with the real AI for reading by hand. What reading the
+  live runs found is in `evals/conversation-review-2026-11-19.md`: instructions reduce the AI's mistakes but do not
+  remove them (for example a wrong scattering ratio in every "Why is the sky blue?" answer).
+- "What if it were 30 m/s?" after a checked answer is answered by the AI, unchecked (planned for 0.6).
 - Feedback is stored locally and is not automatically used to train the model.
 - The current solver is not a complete physics verification engine.
 
 ## Next milestone
-Extend the checked solver to throws downward and drops, and then to straight-line motion, reusing the same
-question reader. See PROJECT_STATUS.md.
+0.6: guided step-by-step solving with hints, and "what if" changes to a checked problem. See PROJECT_STATUS.md
+and docs/plan-0.5.md.

@@ -1,6 +1,7 @@
 # PhysicsMind 0.5.0 — Learning through a conversation (plan)
 
-Status: **proposed, not started** (19 Nov 2026). Nothing here is built until it is agreed.
+Status: **agreed and built on `dev`** (19 Nov 2026), not released. The owner's decisions are at the end. Results,
+limitations and token findings are in PROJECT_STATUS.md ("0.5.0 (on dev)").
 
 ## The problem
 
@@ -33,7 +34,8 @@ The same check found teaching problems that are not about memory:
 3. Ask "give me a question on this" and get a question on the topic being discussed.
 4. Send an attempt ("I think it's 5 m/s²") and have it checked against the question in play: by the solver when it
    can solve that question, otherwise by the AI, labelled as unchecked.
-5. Ask "what if it were thrown at 30 m/s?" after a solved problem and get a new **checked** answer.
+5. ~~Ask "what if it were thrown at 30 m/s?" after a solved problem and get a new **checked** answer.~~ Moved to
+   0.6 by the owner's decision; in 0.5 such a question goes to the AI with the context and is labelled unchecked.
 6. Ask for a format (a table, a list, shorter, more detail) and get it.
 
 ## How it works (design)
@@ -174,7 +176,7 @@ transcripts. A good score here does not show general physics competence. A real-
 1. Clarification replies merged (no AI). Tests, eval 140/140.
 2. Attempt checking against a solvable problem, with hint / worked-solution offers (no AI for the check).
 3. AI sees the trimmed history; new instructions; token logging; retry. Offline conversation tests.
-4. "What if" changes to a solved problem (dropped if it misreads in testing).
+4. ~~"What if" changes to a solved problem~~: moved to 0.6.
 5. Real-AI evaluation (15 conversations + 20 concepts), fixes, re-run.
 6. App check on desktop and 375 px: every conversation type by hand. Docs, PROJECT_STATUS, about panel.
 7. Ask you before commit and release. Then the live check and the student test.
@@ -182,6 +184,11 @@ transcripts. A good score here does not show general physics competence. A real-
 Expected size: two or three sessions.
 
 ## Decisions for you
+
+**Decided (19 Nov 2026):** 20 AI answers per visit for the supervised student test only (`AI_QUESTIONS_PER_VISIT`
+in Secrets), with the token log and the shared daily safeguard; the production value stays 10 until real provider
+limits and usage are confirmed. "What if" moves to 0.6. The five-student pilot goes ahead with no names, as an
+initial experiment, not proof. The questions as they were asked:
 
 1. **AI answers per visit:** a learning conversation of 15 messages would hit today's limit of 10. Suggested: 20
    during the student test, back to 10 if the daily budget runs out. (Steps 2-4 don't count.)

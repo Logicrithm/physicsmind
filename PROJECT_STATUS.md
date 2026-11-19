@@ -150,6 +150,50 @@ How today's design fits, and what it will need:
     a school student.
   - Idea answers sometimes end with a bold "Answer:" line copied from the calculation format.
 
+## 0.5.0 (on dev, not released): learning through a conversation (19 Nov 2026)
+
+Built to `docs/plan-0.5.md` with the owner's decisions ("what if" moved to 0.6). Not on the live site.
+
+What a student can now do:
+- Reply to a clarifying question with just the missing piece ("straight up", "30°", "12 m/s") and get the checked
+  answer, shown as "I read this as: …".
+- Send an answer ("I got 20.4 m") to a problem the solver can solve: it is checked by code (✅ Right / ❌ Not quite,
+  without giving the answer away), then up to two hints from the solver's method, then "show me the solution".
+- Ask follow-ups: the AI sees the last 3 exchanges, cut short. A message about a new subject starts a fresh topic.
+  New chat clears everything.
+- Ask for a practice question: when the AI's question is one the solver can solve, the student's answer to it is
+  checked by code too.
+- Ask for a table: formulas inside a table stay in the row, and on a phone the table scrolls inside its message.
+- When the AI writes a plain sum with a wrong result ("(650/450)⁴ ≈ 10"), code points it out under the answer.
+- An AI follow-up about a solved problem ends with PhysicsMind's checked result and "any other number … is not
+  checked". An AI number never replaces a checked one.
+
+Safeguards: a shared daily AI allowance for the whole app (`AI_TOKENS_PER_DAY` 150,000, `AI_ANSWERS_PER_DAY` 800);
+one log line per AI call with token counts and no question or answer text; one retry when the per-minute limit asks
+for a wait of 2 s or less; plain messages when the AI is out of answers for the day or unavailable.
+
+Evidence (all on 19 Nov 2026):
+- Tests: 317 passed (was 258 at the start of stage 5), 140 / 140 on the evaluation set with 0 dangerous, and all 38
+  scripted turns answered by the right part offline; the reader and solver
+  files are unchanged.
+- 15 scripted conversations and 20 concept questions, run live in full three times and partly 12 more times, every
+  answer read by hand: `evals/conversation-review-2026-11-19.md`.
+- Checked in the running app (desktop and 375 px wide): clarification reply, wrong and right attempts, hints,
+  solution, an AI practice question checked by code, an AI follow-up with the checked line, a table, a topic
+  change, New chat.
+
+Known limitations of 0.5.0:
+- **AI explanations still contain wrong everyday comparisons**, about one in three on known trap questions in the
+  last re-runs (a ball on a string "spiralling inward", a braked car "accelerating"). Instructions reduced this but
+  can't remove it. AI answers stay labelled unchecked.
+- The AI's own numbers are checked only when written as a plain sum; "about 100 times" can't be checked.
+- An AI practice question that mentions forces or energy, or uses unusual wording, can't be read by the solver;
+  the student's answer then goes to the AI, labelled unchecked.
+- A follow-up is recognised by words such as "that", "then", "the formula", "why", or a subject word shared with
+  the last question. An unusually worded follow-up may be taken as a new topic (answered on its own, not wrongly).
+- The daily allowance counter lives in the app's memory; a reboot resets it.
+- "What if it were 30 m/s?" is answered by the AI, unchecked (0.6).
+
 ## Evaluation set (15 Nov 2026)
 - 100 questions in `evals/questions.json`, written before PhysicsMind was run on them; expected heights worked out
   by hand and rechecked with plain arithmetic in `tests/test_eval.py`.
@@ -176,28 +220,31 @@ How today's design fits, and what it will need:
 - "Time of flight" and "range" mean until it reaches the ground; from a raised point, "back to the launch height"
   is asked about instead of guessed.
 - Numbers written as words ("twenty") are not read; the reader asks for digits.
-- A reply to a clarification is not combined with the earlier question: the student sends the full question again.
+- A reply to a clarification is joined to the earlier question only when it supplies the missing piece (0.5).
 - The reader works by word patterns, so unusual wording can still be misread; it is built to refuse rather than
   guess, but it has only been tested on the questions in `tests/` and `evals/questions.json`.
 - General chat needs a free Groq or OpenRouter key; free-model availability and quotas can change.
-- The AI tutor sees only the latest message, never the conversation, so follow-ups ("explain that more simply",
-  "is my answer right?") fail. Conversation history is kept only for the visit, in the page.
+- The AI tutor sees at most the last 3 exchanges, cut short (0.5). A message that names a new subject and shares
+  no subject word with the last question starts a fresh topic; a follow-up worded very unusually could still be
+  taken as a new topic (it is then answered on its own, not wrongly). Conversation history is kept only for the
+  visit, in the page.
+- "What if it were 30 m/s?" after a checked answer is answered by the AI, unchecked (planned for 0.6).
+- AI answers are not checked. Instructions reduce mistakes but cannot prevent them: see
+  evals/conversation-review-2026-11-19.md for the errors found by reading two live runs.
 - No image upload, broad RAG, simulations or adaptive learning yet.
 
 ## Next tasks
-**0.5.0 — learning through a conversation: planned, not started** (agreed direction 19 Nov 2026; plan in
-`docs/plan-0.5.md`, student test in `docs/student-test-0.5.md`). Follow-ups that use the conversation, clarification
-replies and "what if" changes routed to the checked solver, students' attempts checked by the solver where it can,
-rewritten teaching instructions (terms explained, why formulas work, requested formats respected, kinetic energy
-corrected), token logging and limits, and a 15-conversation + 20-concept evaluation.
+**0.5.0 — built on `dev`, waiting for the owner's approval to release** (see the 0.5.0 section above). Release
+steps: merge `dev` into `main`, check the version label live, set `AI_QUESTIONS_PER_VISIT = "20"` in Secrets only for
+the supervised student test (`docs/student-test-0.5.md`), and back to `"10"` afterwards.
 
-Found while planning (19 Nov 2026):
-- Joining a clarification reply to its question needs no AI: in a probe, 9 of 11 replies became solvable with
-  the right numbers; the other 2 asked again.
-- Measured AI cost: 931 tokens for a question alone, 1,753 for a follow-up carrying 3 full exchanges.
-- **Not confirmed:** whether Groq's free plan has a 200,000-tokens-a-day limit for this model (its page lists it
-  in a table that may be the paid plan). If it does, it allows about 150 follow-up answers a day for everyone.
-- The feedback table needs no change: a follow-up's feedback can carry its earlier question in `question`.
+Measured on 19 Nov 2026 (`evals/conversation-review-2026-11-19.md`): 1,338 tokens per AI answer on average (the
+instructions are about 950 of them). Groq answered 321,016 tokens in one day without refusing, so the "200,000
+tokens a day" on its limits page does not appear to apply to this free account; 1,000 answers a day and 8,000 tokens
+a minute do. Still worth confirming on the Groq dashboard before raising the per-visit allowance for good.
+
+Proposed for after 0.5: decide how to make AI explanations dependable for the most common school questions
+(reviewed explanations, or a second check of each AI answer), since instructions alone leave wrong comparisons.
 
 Later, in roughly this order (adjust as testing teaches us): 0.6 guided solving (hints, step-by-step help,
 reveal the solution gradually; needs explanations split into steps); 0.7 practice and assessment (similar

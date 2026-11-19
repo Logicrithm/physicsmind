@@ -372,3 +372,133 @@ def test_in_the_app_a_clarification_reply_and_an_attempt_are_answered_by_code(fa
     replies = [m.markdown[0].value for m in app.chat_message if m.name == "assistant"]
     assert "**Answer: 20.41 m**" in replies[1] and "✅ **Right.**" in replies[2]
     assert fake_ai == [] and app.session_state.ai_used == 0
+
+
+# --- The scripted evaluation, offline ---
+
+def test_every_scripted_conversation_reaches_the_right_part_with_the_right_history():
+    from evals.converse import main
+    assert main(["--offline"]) == 0
+
+
+# --- Regressions from the live 0.5 evaluation (evals/conversation-run-2026-11-19.md) ---
+# The texts below are the AI's own words from that run, copied exactly.
+
+C07_REPLY = ("**Practice question:**  \nA ball is thrown straight upward from ground level with an initial speed of "
+             "$15\\ \\text{m/s}$.  \nAssume the acceleration due to gravity is $g = 9.8\\ \\text{m/s}^2$ (downward).  \n"
+             "Ignoring air resistance, calculate the maximum height the ball reaches above the launch point.\n\n"
+             "Want a worked example, a simpler version, or another practice question?")
+C08_REPLY = ("**Practice question:**  \nA soccer ball is kicked from ground level with an initial speed of "
+             "$20\\ \\text{m/s}$ at an angle of $35^\\circ$ above the horizontal. Using $g = 9.81\\ \\text{m/s}^2$, "
+             "calculate the total time the ball stays in the air before it lands back on the ground.  \n\n"
+             "Want a worked example, a simpler version, or another practice question?")
+
+
+def test_live_practice_questions_written_in_latex_become_plain_text_the_reader_can_solve():
+    from physicsmind.reader import SOLVABLE, read_question
+    c07, c08 = practice_question(C07_REPLY), practice_question(C08_REPLY)
+    assert "15 m/s" in c07 and "g = 9.8 m/s²" in c07 and "$" not in c07 and "\\" not in c07
+    assert "20 m/s" in c08 and "35°" in c08 and "g = 9.81 m/s²" in c08
+    assert read_question(c07).status == SOLVABLE and read_question(c08).status == SOLVABLE
+
+
+@pytest.mark.parametrize("reply, right, wrong", [(C07_REPLY, "I got 11.48 m", "I got 17.2 m"),
+                                                 (C08_REPLY, "I think it's 2.34 s", "I think it's 3.5 s")])
+def test_attempts_at_the_live_practice_questions_are_checked_by_code(reply, right, wrong):
+    chat = Chat(Tutor(reply))
+    chat.say("Give me a question to try.")
+    answer = chat.say(right, tutor=no_ai)
+    assert answer.response_type == ATTEMPT_CHECK and "✅ **Right.**" in answer.text
+    answer = chat.say(wrong, tutor=no_ai)
+    assert answer.response_type == ATTEMPT_CHECK and "❌" in answer.text
+    assert chat.say("Can I have a hint?", tutor=no_ai).response_type == HINT
+    assert chat.say("show me the solution", tutor=no_ai).response_type == SOLVER
+
+
+def test_a_practice_question_with_maths_the_reader_cannot_use_stays_with_the_ai():
+    chat = Chat(Tutor("**Practice question:** A block slides down a slope at $\\theta = \\frac{\\pi}{6}$. "
+                      "Find its acceleration."))
+    chat.say("Give me a question to try.")
+    tutor = Tutor()
+    assert chat.say("I got 4.9 m/s²", tutor=tutor).response_type == AI_TUTOR and tutor.calls
+
+
+def test_formulas_inside_a_table_stay_inline_and_others_still_become_blocks():
+    from physicsmind.answer import streamlit_math
+    table = ("| Quantity | Formula |\n|---|---|\n| Speed | $$v = \\frac{d}{t}$$ |\n"
+             "| Velocity | \\[\\vec v = \\frac{\\Delta \\vec s}{t}\\] |\n\nAfter the table:\n$$a = \\frac{\\Delta v}{t}$$")
+    out = streamlit_math(table).splitlines()
+    assert "| Speed | $v = \\frac{d}{t}$ |" in out
+    assert "| Velocity | $\\vec v = \\frac{\\Delta \\vec s}{t}$ |" in out
+    assert out[-3:] == ["$$", "a = \\frac{\\Delta v}{t}", "$$"]
+    assert "Speed is $v$ here." in streamlit_math("Speed is \\(v\\) here.")
+
+
+def test_units_written_in_brackets_maths_are_tidied_after_conversion():
+    # C04: "metres per second, m s$^{-1}$" survived, because "\\(^{-1}\\)" only became "$^{-1}$" after the tidy step.
+    answer = make_answer("What is kinetic energy?",
+                         tutor=Tutor("$v$ = speed (metres per second,\u202fm\u202fs\\(^{-1}\\))"))
+    assert "m/s" in answer.text and "^{-1}" not in answer.text
+
+
+KE = [{"role": "user", "content": "What is kinetic energy?"},
+      {"role": "assistant", "content": "Kinetic energy is ...", "response_type": AI_TUTOR, "problem": ""}]
+
+
+@pytest.mark.parametrize("follow_up", [
+    "What happens then?", "Then what is the speed?", "Why is v squared?", "What does m stand for?", "What is the unit?",
+    "So what is the unit?", "Can you show the derivation?", "Why half?", "What if the mass doubles?",
+    "Explain with a table", "Can you make a table?", "Why do you square the velocity?", "What does the symbol mean?",
+    "what do you mean by work?", "What would the energy be for a 2 kg ball at 3 m/s?", "Where did the 2 come from?",
+    "What is the derivation?", "Explain like I'm 10", "Why is the formula like that?", "In that case what is it for 2 kg?"])
+def test_follow_ups_without_it_or_that_still_get_the_conversation(follow_up):
+    assert history_for_ai(follow_up, KE) != []
+
+
+@pytest.mark.parametrize("new_topic", [
+    "What is Ohm's law?", "What is momentum?", "Why is the sky blue?", "What is the formula for electrical power?",
+    "Explain Newton's third law", "How does a rocket work?", "What is the unit of force?", "Define pressure",
+    "What is the speed of light?"])
+def test_a_new_subject_still_starts_a_fresh_topic(new_topic):
+    assert history_for_ai(new_topic, KE) == []
+
+
+def test_the_rules_added_after_the_live_concept_answers_are_in_the_instructions():
+    from physicsmind.tutor import SYSTEM_PROMPT
+    for rule in ("only if it truly works the same way", "show the sum", "must give exactly their number", "does not crash", "no $",
+                 "check every claim, number and comparison", "Heat is energy being transferred"):
+        assert rule in SYSTEM_PROMPT, rule
+
+
+def test_per_square_metre_units_are_written_the_school_way():
+    # K10 in the second live run: "newtons per square metre, N m⁻²".
+    from physicsmind.answer import tidy_text
+    assert tidy_text("pressure (N m⁻²), density (kg m⁻³)") == "pressure (N/m²), density (kg/m³)"
+
+
+FINAL_RUN_C08 = ("**Practice question:**  \nA soccer ball is kicked from ground level with an initial speed of "
+                 "20\u202fm/s at an angle of 35° above the horizontal.  \nTake $g = 9.8\\ \\text{m/s}^2$.  \n\n"
+                 "Calculate the total time the ball stays in the air before it lands back on the ground.  \n\n"
+                 "Want a worked example, a simpler version, or another practice question?")
+
+
+def test_a_practice_question_with_bracket_maths_becomes_plain_text():
+    # Groq's own words, 19 Nov 2026: "Take \(g = 9.8\ \text{m/s}^2\)."
+    reply = ("**Practice question:**  \nA ball is thrown straight upward from ground level with an initial speed of "
+             "20\u202fm/s.  \nTake \\(g = 9.8\\ \\text{m/s}^2\\).  \nWhat is the maximum height the ball reaches "
+             "above the launch point?  \n\nWant a worked example, a simpler version, or another practice question?")
+    question = practice_question(reply)
+    assert "Take g = 9.8 m/s²." in question and "\\" not in question
+    chat = Chat(Tutor(reply))
+    chat.say("Give me a practice question.")
+    assert "✅ **Right.**" in chat.say("I got 20.41 m", tutor=no_ai).text
+
+
+def test_a_practice_question_spread_over_paragraphs_is_read_whole_and_the_offer_is_left_out():
+    from physicsmind.reader import SOLVABLE, read_question
+    question = practice_question(FINAL_RUN_C08)
+    assert question.endswith("lands back on the ground.") and "Want" not in question
+    assert read_question(question).status == SOLVABLE
+    chat = Chat(Tutor(FINAL_RUN_C08))
+    chat.say("Give me a practice question on the time of flight.")
+    assert chat.say("I got 2.34 s", tutor=no_ai).response_type == ATTEMPT_CHECK
