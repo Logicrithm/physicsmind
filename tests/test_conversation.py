@@ -177,7 +177,7 @@ def test_an_attempt_at_a_problem_the_solver_cannot_do_goes_to_the_ai_with_the_co
     chat = Chat(tutor)
     chat.say("A car slows from 20 m/s to rest in 4 s. How far does it travel while stopping?")
     answer = chat.say("I think the answer is 40 m")
-    assert answer.response_type == AI_TUTOR and answer.verification == "LLM response; not independently verified"
+    assert answer.response_type == AI_TUTOR and answer.verification.startswith("LLM response; not independently verified")
     assert tutor.calls[-1][1][0]["content"].startswith("A car slows")
 
 
@@ -197,8 +197,10 @@ def test_explain_that_more_simply_sends_the_earlier_explanation():
     chat.say("What is kinetic energy?")
     chat.say("Can you explain that more simply?")
     question, history = tutor.calls[-1]
-    assert [m["role"] for m in history] == ["user", "assistant"]
-    assert history[0]["content"] == "What is kinetic energy?"
+    # first PhysicsMind's notes on kinetic energy (physicsmind/notes.py), then the conversation
+    assert [m["role"] for m in history] == ["system", "user", "assistant"]
+    assert "NOTE: kinetic energy" in history[0]["content"]
+    assert history[1]["content"] == "What is kinetic energy?"
 
 
 def test_a_checked_result_reaches_the_ai_as_a_labelled_summary_and_stays_under_the_reply():
@@ -358,7 +360,8 @@ def test_new_chat_clears_the_conversation(fake_ai):
     app = AppTest.from_file(APP, default_timeout=60).run()
     _ask(app, "What is kinetic energy?")
     _ask(app, "Can you explain that more simply?")
-    assert [m["role"] for m in fake_ai[-1]] == ["system", "user", "assistant", "user"]
+    # instructions, PhysicsMind's notes on kinetic energy, then the conversation
+    assert [m["role"] for m in fake_ai[-1]] == ["system", "system", "user", "assistant", "user"]
     next(b for b in app.button if "New chat" in b.label).click().run()
     _ask(app, "Can you explain that more simply?")
     assert [m["role"] for m in fake_ai[-1]] == ["system", "user"]
@@ -465,9 +468,13 @@ def test_a_new_subject_still_starts_a_fresh_topic(new_topic):
 
 def test_the_rules_added_after_the_live_concept_answers_are_in_the_instructions():
     from physicsmind.tutor import SYSTEM_PROMPT
-    for rule in ("only if it truly works the same way", "show the sum", "must give exactly their number", "does not crash", "no $",
-                 "check every claim, number and comparison", "Heat is energy being transferred"):
+    for rule in ("only if it truly works the same way", "show the sum", "must give exactly their number", "no $",
+                 "check every claim, number and comparison", "If PhysicsMind's notes are given"):
         assert rule in SYSTEM_PROMPT, rule
+    # The heat and orbit sentences moved into PhysicsMind's notes (physicsmind/data/notes.json), sent with those topics.
+    from physicsmind.notes import choose, instructions
+    assert "Heat is energy transferred" in instructions(choose("What is the difference between heat and temperature?"))
+    assert "it does not spiral in or crash" in instructions(choose("Why doesn't the Moon fall down?"))
 
 
 def test_per_square_metre_units_are_written_the_school_way():

@@ -1,0 +1,330 @@
+{
+ "about": "PhysicsMind's explanation notes (docs/explanation-library.md). DRAFTS written 19 Nov 2026 by the AI developer from the sources listed; no teacher has reviewed them yet. Patterns are matched one sentence at a time, ignoring case: a sentence is flagged when it matches every 'all' pattern and no 'none' pattern, and the whole answer matches every 'context' pattern.",
+ "notes": [
+  {
+   "id": "acceleration",
+   "title": "acceleration",
+   "triggers": ["accelerat", "decelerat", "speed and velocity", "(top|highest point)\\b.{0,40}\\b(stop|zero|instant)", "\\b(stop|zero|instant)\\w*\\b.{0,40}\\b(top|highest point)"],
+   "facts": [
+    "Acceleration is how quickly velocity changes, in m/s every second (m/s²). It is not the same as speed.",
+    "Speed can be zero while the acceleration is not: a ball thrown straight up stops for an instant at the top, but gravity still pulls it, so its acceleration is g ≈ 9.8 m/s² downward the whole time. If its acceleration were zero there, it would stay at the top.",
+    "Moving at a steady speed in a straight line means zero acceleration. Something that has stopped and stays stopped has zero acceleration.",
+    "Slowing down is also an acceleration, pointing against the motion.",
+    "The acceleration depends on the net force and the mass (a = F/m), not on how fast the object is already moving.",
+    "Only something falling freely has acceleration g ≈ 9.8 m/s². On a slope, only part of gravity pulls along the slope, so the acceleration along a smooth slope is smaller: g sin θ for a slope at angle θ (4.9 m/s² at 30°)."
+   ],
+   "examples": [
+    "A bicycle rolling up a slope with nobody pedalling slows down, stops for an instant at its highest point and rolls back. The slope's pull acts on it the whole time, even at the instant it is stopped.",
+    "A swing at the end of its arc is stopped for an instant but is already being pulled back."
+   ],
+   "avoid": [
+    "A stopped car with its brakes on as a picture of acceleration: once it has stopped it is not accelerating, and brakes never push a car backward.",
+    "Saying a quicker or faster force gives a bigger acceleration: the size of the net force and the mass decide it.",
+    "Giving a bicycle, trolley or anything else on a slope an acceleration of 9.8 m/s²: along a slope it is smaller."
+   ],
+   "wrong_claims": [
+    {"all": ["brak", "accelerat|backward|in reverse", "\\bstop|zero|isn.t moving|not moving|at rest|standstill"],
+     "none": ["\\bnot accelerat|no acceleration|zero acceleration|isn.t accelerat|stops accelerating|acceleration (is|becomes|drops to) zero|never push"],
+     "says": "a braked car that has stopped is still accelerating, or brakes push a car backward",
+     "correction": "a car that has stopped with its brakes on is not accelerating, and brakes never push a car backward. Better picture: a bicycle rolling up a slope stops for an instant at the top while the slope keeps pulling it back."},
+    {"all": ["9\\.8", "bicycle|\\bbike|trolley|\\brolls?\\b|rolling|slope|incline|ramp"],
+     "none": ["\\bsin|component|smaller|less than|only part|part of|fraction|free(ly)? fall|falling freely|thrown|dropped|ball|\\bg\\s*(=|≈)|take g"],
+     "says": "something on a slope accelerates at 9.8 m/s²",
+     "correction": "only something falling freely accelerates at 9.8 m/s²; along a smooth slope at angle θ the acceleration is smaller, g sin θ (4.9 m/s² at 30°)."}
+   ],
+   "sources": ["NCERT Physics Class 11, 'Motion in a Straight Line'", "NCERT Science Class 9, 'Motion'", "OpenStax College Physics 2e, 'Kinematics'"],
+   "review": {"status": "draft", "by": "", "date": ""}
+  },
+  {
+   "id": "first_law",
+   "title": "Newton's first law and inertia",
+   "triggers": ["first law", "newton.s (first )?law", "inertia", "pushed back", "jerk", "\\bbus\\b", "keep(s|ing)? (moving|going)", "force to (keep|move)"],
+   "facts": [
+    "An object stays at rest, or keeps moving at a steady speed in a straight line, unless an unbalanced (net) force acts on it.",
+    "No force is needed to keep something moving. Things on Earth slow down because friction and air resistance act on them.",
+    "Inertia is an object's tendency to keep doing what it is doing; more mass means more inertia.",
+    "When a bus starts, the floor pushes your feet forward while your upper body tends to stay where it was, so you seem to be thrown back. Nothing actually pushes you backward.",
+    "When a moving bus brakes suddenly, your body tends to keep moving forward, so you lurch forward."
+   ],
+   "examples": [
+    "A puck slides much farther on ice than on carpet, because ice gives much less friction.",
+    "A coin on a card over a glass: flick the card away quickly and the coin drops into the glass, because it tends to stay at rest."
+   ],
+   "avoid": [
+    "Saying a force is needed to keep an object moving.",
+    "A real backward force on a passenger in a starting bus."
+   ],
+   "wrong_claims": [
+    {"all": ["(need|needs|needed|requires?|required)\\b[^.]{0,20}\\bforce to keep\\b[^.]{0,30}(moving|going|in motion)"],
+     "none": ["\\bno\\b|\\bnot\\b|n[’']t\\b|never|without|myth|misconception|thought|believed|aristotle|people (think|thought)"],
+     "says": "a force is needed to keep something moving",
+     "correction": "no force is needed to keep something moving; it slows down only because friction or air resistance acts on it."}
+   ],
+   "sources": ["NCERT Science Class 9, 'Force and Laws of Motion'", "NCERT Physics Class 11, 'Laws of Motion'", "OpenStax College Physics 2e, 'Dynamics: Force and Newton's Laws of Motion'"],
+   "review": {"status": "draft", "by": "", "date": ""}
+  },
+  {
+   "id": "third_law",
+   "title": "Newton's third law",
+   "triggers": ["third law", "action and reaction", "equal and opposite", "\\breaction force", "action.reaction"],
+   "facts": [
+    "When A pushes or pulls on B, B pushes or pulls on A with a force of the same size in the opposite direction, at the same moment and of the same kind (both contact forces, or both gravity).",
+    "The two forces of a pair act on different objects, so they never cancel each other. Forces cancel only when they act on the same object.",
+    "Whether an object speeds up depends on all the forces on that one object. When you push a wall, the wall pushes back on your hand; the wall doesn't move because the ground also holds it, so the forces on the wall add up to zero.",
+    "Looking at two objects together as one system, the forces between them are inside the system and add to zero, which is why their total momentum stays the same."
+   ],
+   "examples": [
+    "Two skaters on ice push each other: each pushes the other with the same force in opposite directions, and both move off, the lighter one faster.",
+    "When you walk, your foot pushes the ground backward and the ground pushes you forward; that forward push on you is what moves you."
+   ],
+   "avoid": [
+    "Saying the action and reaction cancel each other.",
+    "Saying the object you push \"feels a net force\" just because you push it: the other forces on it count too (a wall held by the ground has zero net force)."
+   ],
+   "wrong_claims": [
+    {"all": ["action|reaction|the (two )?forces of (a|the) pair|third.law pair", "cancel"],
+     "none": ["\\bnot\\b|n[’']t\\b|never|cannot|can.t|different objects|system|together|whole|same object"],
+     "says": "an action and its reaction cancel",
+     "correction": "an action and its reaction act on different objects, so they never cancel each other; forces cancel only when they act on the same object."},
+    {"all": ["\\bwall\\b", "feels? a net force|has a net force|net force on the wall"],
+     "none": ["zero|\\bno net|not (feel|have)|n.t (feel|have)|ground|balanc|add up to"],
+     "says": "a wall you push feels a net force",
+     "correction": "a wall you push has zero net force: your push on it is balanced by the forces from the ground holding it; your hand feels the wall's push back."}
+   ],
+   "sources": ["NCERT Science Class 9, 'Force and Laws of Motion'", "NCERT Physics Class 11, 'Laws of Motion'", "OpenStax College Physics 2e, 'Dynamics: Force and Newton's Laws of Motion'"],
+   "review": {"status": "draft", "by": "", "date": ""}
+  },
+  {
+   "id": "kinetic_energy",
+   "title": "kinetic energy",
+   "triggers": ["kinetic", "\\bke\\b", "energy of motion", "motion energy", "½ ?mv", "1/2 ?mv", "half m v"],
+   "facts": [
+    "Kinetic energy is the energy an object has because it is moving: KE = ½mv², in joules (J), with m in kg and v in m/s.",
+    "At the same speed, twice the mass gives twice the kinetic energy.",
+    "Twice the speed gives 2² = 4 times the kinetic energy; three times the speed gives 3² = 9 times.",
+    "The work done on an object (force × distance moved in the direction of the force) becomes its kinetic energy. So the same push over the same distance gives a light and a heavy object the same kinetic energy; the heavy one ends up moving more slowly.",
+    "Where the ½ comes from: under a steady push from rest, the average speed is half the final speed, so the distance covered, and the work done, is half of force × final speed × time."
+   ],
+   "examples": [
+    "Push an empty and a full shopping trolley with the same steady push over the same distance: both get the same kinetic energy, and the full one ends up slower.",
+    "A car at 60 km/h needs about four times the braking distance of the same car at 30 km/h, because it has four times the kinetic energy for the same brakes to remove."
+   ],
+   "avoid": [
+    "Saying a heavier object gets more energy from the same push (over the same distance it gets the same energy).",
+    "Fuel use as a picture of kinetic energy (\"a truck needs more fuel\"): fuel use depends mostly on friction, air resistance and engine losses."
+   ],
+   "wrong_claims": [
+    {"all": ["heav|more mass|bigger mass|larger mass", "same (push|force|shove)", "(more|bigger|larger|greater) (kinetic )?(energy|motion stash|ke\\b)|(lot|lots|much|far) more"],
+     "none": ["\\bslow|less|smaller|lower|same (kinetic )?energy|same amount of (kinetic )?energy|same ke\\b"],
+     "says": "a heavier object gets more kinetic energy from the same push",
+     "correction": "the same push over the same distance gives a light and a heavy object the same kinetic energy; the heavier one just ends up moving more slowly."},
+    {"all": ["\\b(truck|lorry|bus|car)s?\\b", "fuel", "energy|kinetic"],
+     "none": ["not because|isn.t because|friction|air resistance|engine"],
+     "says": "fuel use as a picture of kinetic energy",
+     "correction": "how much fuel a vehicle uses depends mostly on friction, air resistance and engine losses, so it is not a good picture of kinetic energy. Better: at the same speed, twice the mass has twice the kinetic energy."}
+   ],
+   "sources": ["NCERT Science Class 9, 'Work and Energy'", "NCERT Physics Class 11, 'Work, Energy and Power'", "OpenStax College Physics 2e, 'Work, Energy, and Energy Resources'"],
+   "review": {"status": "draft", "by": "", "date": ""}
+  },
+  {
+   "id": "heat_temperature",
+   "title": "heat and temperature",
+   "triggers": ["\\bheat", "temperature", "thermal", "thermometer", "hot(ter)? and cold", "warm"],
+   "facts": [
+    "Temperature says how hot something is. It is linked to the average kinetic energy of its particles, and is measured in °C or kelvin (K).",
+    "Heat is energy transferred from a hotter object to a colder one because of their temperature difference, measured in joules (J).",
+    "An object does not contain heat; it contains internal (thermal) energy. Heat is the name for that energy while it is moving from hot to cold.",
+    "Two objects at the same temperature have particles with the same average kinetic energy, so no heat flows between them.",
+    "A big object can have more internal energy than a small one at a higher temperature, yet heat still flows from the hotter one to the colder one."
+   ],
+   "examples": [
+    "A bathtub of water at 40 °C has far more internal energy than a cup of tea at 80 °C, but if you put the cup in the bath, heat flows from the tea to the bath water.",
+    "A metal spoon in hot tea warms up: energy is transferred from the tea to the spoon until they reach the same temperature."
+   ],
+   "avoid": [
+    "Saying an object contains or holds heat.",
+    "Treating heat and temperature as the same thing."
+   ],
+   "wrong_claims": [
+    {"all": ["\\b(contains?|holds?|stores?|containing|holding|storing)\\b[^.]{0,30}\\bheat\\b"],
+     "none": ["\\bnot\\b|n[’']t\\b|never|heat capacity|heat transfer|transfer|misconception|common mistake"],
+     "says": "an object contains heat",
+     "correction": "an object contains internal (thermal) energy, not heat; heat is energy being transferred from a hotter object to a colder one."},
+    {"all": ["\\bheat and temperature (are|is) (the same|identical|equal)"],
+     "none": ["\\bnot\\b|n[’']t\\b|never|misconception|think|thought"],
+     "says": "heat and temperature are the same",
+     "correction": "temperature says how hot something is; heat is energy transferred because of a temperature difference."}
+   ],
+   "sources": ["NCERT Physics Class 11, 'Thermal Properties of Matter'", "OpenStax College Physics 2e, 'Heat and Heat Transfer Methods'"],
+   "review": {"status": "draft", "by": "", "date": ""}
+  },
+  {
+   "id": "orbits",
+   "title": "gravity and orbits",
+   "triggers": ["orbit", "satellite", "\\bmoon", "gravity", "gravitation", "things fall", "weightless", "astronaut", "space station", "free fall"],
+   "facts": [
+    "Gravity pulls every mass towards every other mass. Near Earth's surface it gives everything the same acceleration, g ≈ 9.8 m/s² downward (ignoring air resistance). It gets weaker with distance: the Moon is about 60 Earth radii away, so there Earth's pull is about 60² = 3,600 times weaker, about 0.0027 m/s².",
+    "A moon or satellite is falling towards Earth all the time, but its sideways speed carries it forward so far that it keeps missing Earth. Gravity is the only force acting on it; \"centripetal force\" is just the name for the job gravity does here, not a second force.",
+    "With no sideways speed it would fall straight down. A little slower than the speed for a circular orbit, it moves on an oval (elliptical) orbit that comes closer to Earth; it does not spiral in or crash. A little faster, a bigger oval; at escape speed or more, it leaves.",
+    "The Moon most likely formed from rock thrown into orbit around Earth when a Mars-sized body hit the young Earth, so that rock was already moving round Earth. The Moon kept that sideways motion because in space there is almost nothing (no air, no friction) to slow it (Newton's first law). That is also why satellites need no fuel to stay in orbit; only satellites in very low orbits meet thin air and slowly lose height.",
+    "Astronauts in the space station float because they and the station fall together. Gravity up there is still about 90% as strong as at the ground."
+   ],
+   "examples": [
+    "Newton's cannon: a cannonball fired sideways from a very high mountain lands farther away the faster it is fired. Fast enough (about 8 km/s near Earth), the ground curves away as fast as the ball falls, so it never lands.",
+    "A ball whirled on a string: if the string breaks, the ball flies off in a straight line in the direction it was moving at that moment, not straight outward."
+   ],
+   "avoid": [
+    "Saying a slower moon or satellite would spiral in or crash (only one with no sideways speed, or one slowed by air over many orbits, falls in).",
+    "A ball on a string that spirals in when you stop pushing: you don't push it round, the string only pulls it inward.",
+    "A spinning ice skater as a picture of an orbit or of how the Moon got its motion (that is about a different idea, angular momentum).",
+    "An outward \"centrifugal\" force or tendency that gravity balances: gravity is the only force.",
+    "Saying an orbiting object's velocity or direction stays the same: gravity changes its direction all the time.",
+    "Saying there is no gravity in space or in orbit.",
+    "Saying Earth pulls the Moon with about 9.8 m/s² (that is only near Earth's surface; at the Moon it is about 0.0027 m/s²).",
+    "Saying the Moon's path follows the curve of Earth's surface (that is the cannonball fired close to the ground; the Moon is about 60 Earth radii away)."
+   ],
+   "wrong_claims": [
+    {"context": ["moon|satellite|orbit"], "all": ["slow|less speed|lower speed|loses? speed|lost speed|smaller speed", "spiral|crash|plunge|fall (in|down|straight|onto|into)|falls? (in|down|straight|onto|into)"],
+     "none": ["no sideways|without (any |its )?sideways|zero sideways|lost (all|its) sideways|no (orbital|tangential) speed|stopped completely|drag|\\bair\\b|atmosphere|friction|not crash|wouldn.t crash|doesn.t crash|not spiral|wouldn.t spiral|doesn.t spiral|oval|ellip"],
+     "says": "a slower moon or satellite would spiral in or crash",
+     "correction": "a moon or satellite moving a little slower goes on an oval orbit that comes closer to Earth; it does not spiral in or crash. Only one with no sideways speed at all, or one slowed by air over many orbits, falls in."},
+    {"context": ["string"], "all": ["spiral", "ball|push|let go"],
+     "none": ["instead of|rather than|\\bnot\\b|n[’']t\\b|never"],
+     "says": "a ball on a string spirals inward when you stop pushing",
+     "correction": "nothing needs to push a whirled ball round; the string only pulls it inward. If the string breaks, the ball flies off in a straight line."},
+    {"all": ["skater", "keeps? (rotating|spinning) unless|stops? (rotating|spinning) (when|if|unless)"],
+     "none": [],
+     "says": "a skater stops spinning when she stretches her arms out",
+     "correction": "a skater who stretches her arms out spins more slowly but keeps spinning; and a skater is a picture of angular momentum, not of an orbit."},
+    {"context": ["moon|orbit|satellite"], "all": ["skater"],
+     "none": ["not like|unlike|different idea|isn.t like|is not like|not of an orbit|not a picture"],
+     "says": "a spinning skater as a picture of an orbit",
+     "correction": "a spinning skater is a picture of angular momentum, not of an orbit; the Moon keeps its sideways speed simply because nothing in space slows it (Newton's first law)."},
+    {"context": ["\\bmoon"], "all": ["surface curves? away|curv\\w* of (the )?earth.s surface|earth.s surface (drops|falls) away"],
+     "none": ["cannon|\\bball\\b|projectile|satellite|not (skim|like)|unlike"],
+     "says": "the Moon's path follows the curve of Earth's surface",
+     "correction": "the Moon is about 60 Earth radii away, so it doesn't skim over Earth's surface; its sideways speed (about 1 km/s) carries it so far along its orbit that, as it falls towards Earth, it keeps missing it."},
+    {"context": ["orbit|satellite|\\bmoon"], "all": ["(speed and direction|direction and speed|velocity) (stays?|remains?) (the same|constant|unchanged)"],
+     "none": ["\\bnot\\b|n[’']t\\b|changes|changing|except"],
+     "says": "an orbiting object's direction or velocity stays the same",
+     "correction": "in an orbit gravity keeps changing the direction of motion all the time (that is what bends the path round); with no air to slow it, only the speed of a circular orbit stays the same."},
+    {"all": ["centrifugal"],
+     "none": ["\\bno\\b|\\bnot\\b|n[’']t\\b|isn|fictitious|doesn.t exist|myth"],
+     "says": "an outward centrifugal force or tendency that gravity balances",
+     "correction": "there is no outward \"centrifugal\" force on a moon or satellite; gravity is the only force, and it keeps bending the path of something already moving sideways into an orbit."},
+    {"all": ["\\bno gravity\\b|zero gravity|gravity (is|becomes) zero|without gravity in (space|orbit)"],
+     "none": ["\\bnot\\b|n[’']t\\b|isn|myth|misconception|wrong|people (say|think)|called|so-called|“|\""],
+     "says": "there is no gravity in space or in orbit",
+     "correction": "there is gravity in orbit (about 90% of its strength at the ground for the space station); astronauts float because they and the station fall together."},
+    {"all": ["centripetal", "balanc|cancel"],
+     "none": ["no separate|not a separate|isn.t a separate|is not|isn.t|n[’']t\\b|\\bnot\\b|name for"],
+     "says": "gravity is balanced by a separate centripetal force",
+     "correction": "in an orbit gravity is the only force; \"centripetal force\" is just the name for the job gravity does in pulling the moon or satellite round, not a second force that balances it."},
+    {"all": ["\\bmoon", "9\\.8"],
+     "none": ["near (earth.s )?(the )?surface|at (earth.s|the) surface|on earth.s surface|on the ground|on earth|1\\.6|weigh|0\\.0027|3,?600|60²|much weaker|far weaker|times weaker"],
+     "says": "Earth pulls the Moon with about 9.8 m/s²",
+     "correction": "9.8 m/s² is the pull near Earth's surface; the Moon is about 60 Earth radii away, where Earth's pull is about 60² = 3,600 times weaker, about 0.0027 m/s²."}
+   ],
+   "sources": ["NCERT Physics Class 11, 'Gravitation'", "NCERT Science Class 9, 'Gravitation'", "OpenStax College Physics 2e, 'Uniform Circular Motion and Gravitation'"],
+   "review": {"status": "draft", "by": "", "date": ""}
+  },
+  {
+   "id": "sound_medium",
+   "title": "sound needs a medium",
+   "triggers": ["\\bsound", "vacuum", "\\becho", "hear", "noise"],
+   "facts": [
+    "Sound is a vibration passed on from particle to particle through a medium: a solid, a liquid or a gas.",
+    "Space is almost empty, with too few particles to pass the vibration on, so sound cannot travel through it.",
+    "Light and radio waves are not vibrations of particles, so they need no medium and cross space.",
+    "Sound travels at about 340 m/s in air, faster in water and faster still in most solids."
+   ],
+   "examples": [
+    "A ringing bell in a glass jar: as the air is pumped out, the sound fades, even though you can still see the hammer hitting the bell.",
+    "Put your ear to a table and someone taps the far end: you hear it clearly through the wood."
+   ],
+   "avoid": [
+    "An empty room, hallway or hall as a picture of a vacuum: it is still full of air, so sound crosses it."
+   ],
+   "wrong_claims": [
+    {"all": ["(empty|deserted) (hallway|room|corridor|hall|classroom)"],
+     "none": ["\\bair\\b|vacuum chamber|still carries|still travels"],
+     "says": "an empty room or hallway as a picture of a vacuum",
+     "correction": "an empty room or hallway is still full of air, so sound crosses it easily; a better picture is a bell in a jar going quiet as the air is pumped out."}
+   ],
+   "sources": ["NCERT Science Class 9, 'Sound'", "OpenStax College Physics 2e, 'Physics of Hearing'"],
+   "review": {"status": "draft", "by": "", "date": ""}
+  },
+  {
+   "id": "scattering",
+   "title": "scattering and the blue sky",
+   "triggers": ["sky", "scatter", "sunset", "sunrise", "rayleigh", "tyndall"],
+   "facts": [
+    "Sunlight is a mix of all colours. Air molecules scatter (send off in all directions) short wavelengths much more than long ones.",
+    "The amount scattered goes as 1/λ⁴. Blue (about 450 nm) against red (about 700 nm): (700/450)⁴ ≈ 5.9 times; against 650 nm: (650/450)⁴ ≈ 4.4 times. Halving the wavelength gives 2⁴ = 16 times.",
+    "Scattered blue light reaches our eyes from every part of the sky, so the sky looks blue.",
+    "The sky is not violet because sunlight has less violet than blue and our eyes are less sensitive to violet.",
+    "At sunset sunlight crosses much more air, so most of the blue is scattered out of the direct beam and the Sun and nearby sky look red and orange."
+   ],
+   "examples": [
+    "A torch beam in a dusty or smoky room can be seen from the side, because the particles scatter some of its light towards you (the Tyndall effect)."
+   ],
+   "avoid": [
+    "Saying the sky is blue because it reflects the sea.",
+    "Any \"N times\" figure without its sum (\"about ten times\"): use the sums above."
+   ],
+   "wrong_claims": [
+    {"all": ["blue|violet|short(er)? wavelength", "(ten|10|hundred|100|twenty|20)\\s*(×|x)?\\s*times"],
+     "none": ["not ten|not 10|isn.t ten"],
+     "says": "blue light is scattered about ten (or a hundred) times more than red",
+     "correction": "blue light (about 450 nm) is scattered about (650/450)⁴ ≈ 4.4 to (700/450)⁴ ≈ 5.9 times more than red light, not ten or a hundred times."},
+    {"all": ["ocean|\\bsea\\b", "reflect"],
+     "none": ["\\bnot\\b|n[’']t\\b|isn|myth|misconception|common (idea|belief)|people (say|think)"],
+     "says": "the sky is blue because it reflects the sea",
+     "correction": "the sky is blue because air molecules scatter blue light much more than red light, not because it reflects the sea."},
+    {"all": ["ratio of (the )?(scattered |scattering of )?red (light )?to (scattered )?blue"],
+     "none": ["0\\.1[67]|about a (fifth|sixth)"],
+     "says": "the scattering ratio written as red to blue",
+     "correction": "blue light is scattered about (700/450)⁴ ≈ 5.9 times more than red: 5.9 is the ratio of blue to red (red to blue is about 0.17)."}
+   ],
+   "sources": ["NCERT Science Class 10, 'The Human Eye and the Colourful World'", "OpenStax College Physics 2e, 'Wave Optics'"],
+   "review": {"status": "draft", "by": "", "date": ""}
+  },
+  {
+   "id": "circuits",
+   "title": "current, voltage and series circuits",
+   "triggers": ["series", "parallel", "\\bbulb", "current", "voltage", "potential difference", "resist", "\\bohm", "circuit", "battery", "electric"],
+   "facts": [
+    "Current is the rate at which charge flows, in amperes (A). In a single loop (series) the current is the same at every point.",
+    "Voltage (potential difference) is the energy given to each coulomb of charge, in volts (V): \"the push\". It does not flow; current flows.",
+    "A battery sets the voltage (roughly), not the current. The current depends on the total resistance: I = V/R.",
+    "Bulbs in series: their resistances add, so the current is smaller, and each bulb gets only a share of the battery's voltage, so each gives out less power (P = VI) and is dimmer. Current is not used up by a bulb; energy is.",
+    "Bulbs in parallel each get the full battery voltage, so each is as bright as one bulb alone (the battery then has to supply more current).",
+    "Ohm's law (V = IR with R constant) holds for ohmic conductors such as metal wires kept at a steady temperature. A filament lamp's resistance rises as it heats up; a diode is not ohmic."
+   ],
+   "examples": [
+    "A water circuit: the pump (battery) sets the pressure difference (voltage); narrow pipes (resistors) one after another let less water flow; the water is not used up, it goes round."
+   ],
+   "avoid": [
+    "Saying a battery or pump pushes a fixed amount of current or water.",
+    "Saying the first bulb uses up some of the current.",
+    "Saying voltage flows."
+   ],
+   "wrong_claims": [
+    {"all": ["battery|cell|pump", "(fixed|constant) (amount of )?(current|water|flow)|always (gives|supplies|pushes) the same current"],
+     "none": ["\\bnot\\b|n[’']t\\b|never|voltage|pressure"],
+     "says": "a battery pushes a fixed amount of current",
+     "correction": "a battery sets the voltage, not the current; the current depends on the total resistance (I = V/R), so adding bulbs in series makes it smaller."},
+    {"all": ["(use[sd]?|using) up\\b[^.]{0,25}\\bcurrent|(consume[sd]?|consuming)\\b[^.]{0,15}\\bcurrent"],
+     "none": ["\\bnot\\b|n[’']t\\b|never|misconception|isn"],
+     "says": "a bulb uses up current",
+     "correction": "current is not used up: the same current flows through every bulb in a series loop; what the bulbs use is energy."},
+    {"all": ["voltage flows|voltage (passes|travels) through"],
+     "none": ["\\bnot\\b|n[’']t\\b|never"],
+     "says": "voltage flows",
+     "correction": "current flows; voltage is the push (the energy given to each coulomb of charge), measured between two points."}
+   ],
+   "sources": ["NCERT Science Class 10, 'Electricity'", "NCERT Physics Class 12, 'Current Electricity'", "OpenStax College Physics 2e, 'Electric Current, Resistance, and Ohm's Law'"],
+   "review": {"status": "draft", "by": "", "date": ""}
+  }
+ ]
+}

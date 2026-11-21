@@ -45,6 +45,10 @@ SHORT_WAIT = 2.0                    # a "too many tokens this minute" refusal as
 # unchecked. Hence "written like a textbook question". It also still gave wrong everyday comparisons (a heavier box
 # getting more energy from the same push, a stopped car with its brakes on "accelerating", a ball on a string that
 # "spirals inward" when you stop pushing), helped by "Simpler" asking for an everyday picture every time.
+# After that, about one answer in three on those trap questions still had a wrong comparison, so topic facts moved
+# out of these general instructions into PhysicsMind's explanation notes (physicsmind/notes.py, 19 Nov 2026): the
+# heat and orbit sentences that were here are now in the notes, sent only with questions on those topics, and
+# every answer is checked for the known wrong claims.
 SYSTEM_PROMPT = """You are PhysicsMind, a friendly physics tutor for school students. Most are meeting the topic \
 for the first time, often on a phone. You are in a conversation: earlier messages may be included.
 
@@ -91,11 +95,8 @@ question?"
 Be accurate. Never invent facts or numbers: work out any "N times" you state and show the sum (e.g. twice \
 the speed: 2² = 4 times the energy), and never say an answer was checked by code. If you are not sure, say so. Only \
 compare real things when you are sure of the facts. Before \
-answering, check every claim, number and comparison against the physics. Heat is energy being transferred, not \
-something an object holds; at the same temperature the particles have the same average energy of motion. In an orbit gravity is the only \
-force (no separate "centripetal force" balances it); a slightly slower moon or satellite moves on a lower, \
-oval orbit, it does not crash. Use $ ... $ for \
-maths inside a sentence."""
+answering, check every claim, number and comparison against the physics. If PhysicsMind's notes are given, \
+follow them. Use $ ... $ for maths inside a sentence."""
 
 
 @dataclass(frozen=True)
@@ -164,7 +165,8 @@ def ask_tutor(question: str, history=(), providers=PROVIDERS, make_client=OpenAI
                     raise ValueError("the provider returned an empty answer")
                 sent, written = _tokens(response, messages, answer)
                 usage.record(sent, written)
-                log(f"AI tutor: {provider.name} answered; {sent} tokens sent ({len(history)} earlier messages), "
+                earlier = sum(1 for m in history if m.get("role") != "system")
+                log(f"AI tutor: {provider.name} answered; {sent} tokens sent ({earlier} earlier messages), "
                     f"{written} written; {usage.report()}")
                 used = getattr(response, "model", None) or model
                 return answer, f"{used} via {provider.name}", None

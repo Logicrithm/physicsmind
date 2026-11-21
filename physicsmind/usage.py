@@ -8,8 +8,9 @@ the checked solver keeps working for everyone.
 Only numbers are kept: no question, answer or visitor. The count lives in the running app's memory, so a restart
 starts it again from zero (a restart is rare and only makes the safeguard more generous for that day).
 
-Defaults: Groq's limits page lists 1,000 answers and 200,000 tokens a day for openai/gpt-oss-120b (19 Nov 2026; not
-confirmed for the free plan). The defaults stay below both.
+Defaults: Groq's limits page lists 1,000 answers and 200,000 tokens a day for openai/gpt-oss-120b (19 Nov 2026). The token limit
+was confirmed the same day, when Groq refused with "tokens per day (TPD): Limit 200000", counted over the last 24
+hours. The defaults stay below both.
 """
 from __future__ import annotations
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 from datetime import date
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -78,7 +79,8 @@ def run_conversation(conv: dict, tutor, pace: float = 0.0) -> list[dict]:
                      {"role": "assistant", "content": answer.text, "response_type": answer.response_type,
                       "problem": answer.problem, "summary": answer.summary, "ask": answer.ask}]
         turns.append({"turn": turn, "say": say, "route": answer.response_type, "text": answer.text,
-                      "history": history_sent if answer.used_ai else None, "checks": _checks(turn, answer)})
+                      "history": history_sent if answer.used_ai else None, "checks": _checks(turn, answer),
+                      "verification": answer.verification})
     return turns
 
 
@@ -123,11 +125,17 @@ def report(conv_results, concept_results, title: str, usage_line: str) -> str:
     flagged = sum(1 for t in turns if t["checks"] or _history_check(t["turn"], t["history"]))
     lines += [f"**Conversations:** {len(conv_results)} conversations, {len(turns)} turns; right part answered "
               f"{routed} of {len(turns)}; turns with an automatic flag: {flagged}.", ""]
+    ai = [t.get("verification", "") for t in turns] + [a.verification for _, a in concept_results]
+    ai = [v for v in ai if v.startswith("LLM")]
+    lines += [f"**Explanation notes:** {len(ai)} AI answers; guided by notes {sum('guided by' in v for v in ai)}, "
+              f"not covered {sum('not covered' in v for v in ai)}; rewritten after a known wrong claim "
+              f"{sum('rewritten' in v for v in ai)}; correction line shown "
+              f"{sum(1 for t in turns if '⚠️ PhysicsMind' in t['text']) + sum(1 for _, a in concept_results if '⚠️ PhysicsMind' in a.text)}.", ""]
     for conv, ts in conv_results:
         lines += [f"## {conv['id']}: {conv['what']}", ""]
         for t in ts:
             flags = t["checks"] + _history_check(t["turn"], t["history"])
-            hist = "" if t["history"] is None else f", AI shown {t['history']} earlier messages"
+            hist = "" if t["history"] is None else f", AI shown {t['history']} earlier messages; {t['verification']}"
             lines += [f"**Student:** {t['say']}", "",
                       f"*Answered by: {t['route']}{hist}.{' Flags: ' + '; '.join(flags) if flags else ''}*", ""]
             if t["turn"].get("rubric"):
@@ -143,7 +151,8 @@ def report(conv_results, concept_results, title: str, usage_line: str) -> str:
             if not m["blocks_ok"]:
                 flags.append("maths blocks broken")
             lines += [f"### {item['id']} ({item['topic']}, {item['level']}): {item['q']}", "",
-                      f"*{m['words']} words, {m['formulas']} formulas. Key points: {'; '.join(item['key'])}."
+                      f"*{answer.verification}. {m['words']} words, {m['formulas']} formulas. "
+                      f"Key points: {'; '.join(item['key'])}."
                       f"{' Flags: ' + '; '.join(flags) if flags else ''}*", "",
                       "> " + answer.text.replace("\n", "\n> "), "", "Judgement: _to be read_", ""]
     return "\n".join(lines) + "\n"
@@ -156,6 +165,8 @@ def main(argv=None) -> int:
     mode.add_argument("--live", action="store_true")
     parser.add_argument("--save", type=Path)
     parser.add_argument("--only", help="comma-separated ids (C01,K05) to run just those")
+    parser.add_argument("--title", default="PhysicsMind 0.5 conversation and concept evaluation")
+    parser.add_argument("--groq-only", action="store_true", help="don't fall back to OpenRouter")
     args = parser.parse_args(argv)
     conversations = json.loads(CONVERSATIONS.read_text(encoding="utf-8"))["conversations"]
     concepts = json.loads(CONCEPTS.read_text(encoding="utf-8"))["questions"]
@@ -176,21 +187,32 @@ def main(argv=None) -> int:
     from dotenv import load_dotenv
     use_only_own_keys()
     load_dotenv(override=True)
+    if args.groq_only:
+        # A run answered partly by the backup model can't be compared with earlier runs; with this, a Groq refusal
+        # shows as "AI unavailable" in the transcript instead.
+        os.environ["OPENROUTER_API_KEY"] = ""
     from physicsmind import usage
-    conv_results = []
+    conv_results, concept_results = [], []
+
+    def save() -> str:
+        # Written after every item, so a run stopped part-way (for example by the provider's daily token limit,
+        # which stopped a run on 19 Nov 2026) keeps everything answered so far.
+        text = report(conv_results, concept_results, args.title,
+                      f"Token use (as counted by the provider): {usage.TODAY.report()}.")
+        if args.save:
+            args.save.write_text(text, encoding="utf-8")
+        return text
+
     for c in conversations:
         conv_results.append((c, run_conversation(c, _live_tutor(), pace=PACE_SECONDS)))
+        save()
         print(f"{c['id']} done; {usage.TODAY.report()}", flush=True)
-    concept_results = []
     for item in concepts:
         concept_results.append((item, make_answer(item["q"], tutor=_live_tutor())))
+        save()
         time.sleep(PACE_SECONDS)
         print(f"{item['id']} done; {usage.TODAY.report()}", flush=True)
-    text = report(conv_results, concept_results, "PhysicsMind 0.5 conversation and concept evaluation",
-                  f"Token use (as counted by the provider): {usage.TODAY.report()}.")
-    if args.save:
-        args.save.write_text(text, encoding="utf-8")
-    print(text[:3000])
+    print(save()[:3000])
     return 0
 
 

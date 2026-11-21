@@ -110,9 +110,10 @@ Built into the app:
 - **AI answers are shared.** Groq's free plan allows 1,000 answers a day on `openai/gpt-oss-120b` (and 8,000 tokens a
   minute, so a burst of long answers can briefly spill over to OpenRouter), and OpenRouter's free models 50 a day
   for the whole account. These are 15 Nov 2026 figures; providers change them. Groq's limits page also lists
-  200,000 tokens a day for this model, but on 19 Nov 2026 the free account answered 321,016 tokens in one day
-  without refusing, so that figure does not seem to apply (confirm at https://console.groq.com/settings/limits while
-  signed in). An AI answer costs about 1,340 tokens on average. Each visit may ask `AI_QUESTIONS_PER_VISIT` AI
+  200,000 tokens a day for this model, and it applies: on 19 Nov 2026 Groq refused with "tokens per day (TPD): Limit
+  200000", counted over the last 24 hours. (Earlier that day 321,016 tokens had gone through without a refusal; most
+  likely repeated, cached instruction tokens are not counted, but that is not confirmed.) Testing on this computer
+  uses the same Groq account's limit as the live site. An AI answer costs about 1,340 tokens on average. Each visit may ask `AI_QUESTIONS_PER_VISIT` AI
   questions. Reloading the page starts a new visit, so this slows heavy use rather than stopping it. Checked
   projectile answers, clarifications, replies to them, answer checks, hints and worked solutions never use the AI.
 - **The shared daily safeguard (0.5.0).** The whole app stops calling the AI for the rest of the day (UTC) after

@@ -133,8 +133,10 @@ school questions, or a second check of each AI answer), which is a decision for 
 
 15 live runs, 240 AI answers, 321,016 tokens (237,496 sent, 83,520 written) as counted by Groq; 1,338 tokens per
 answer on average. The instructions now cost about 950 tokens per answer: 3,816 characters, up from 2,962 at the
-start of 0.5. Groq never refused, and today's total passed 200,000 tokens around the middle of the final run. So the
+start of 0.5. Groq never refused, and today's total passed 200,000 tokens around the middle of the final run. (This conclusion was wrong; see the correction below.) So the
 "200,000 tokens a day" figure on Groq's limits page does not appear to apply to this free account, or is counted
 differently. The 1,000 answers a day and 8,000 tokens a minute still apply. During the app check one question went to OpenRouter
 instead. The local log didn't show why; most likely Groq's per-minute limit right after a test run, since Groq
 answered normally a minute later. The backup answer was correct and labelled.
+
+**Correction (later on 19 Nov 2026):** Groq did refuse once the account reached its limit: "tokens per day (TPD): Limit 200000 … Please try again in 12m45s". So the 200,000-token daily limit does apply, counted over the last 24 hours rather than per calendar day. Why 321,016 tokens went through first isn't confirmed; most likely Groq doesn't count repeated (cached) instruction tokens towards the limit.

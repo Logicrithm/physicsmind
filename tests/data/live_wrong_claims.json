@@ -1,0 +1,255 @@
+{
+ "about": "AI replies from the 0.5 live evaluations (19 and 21 Nov 2026) that contained a known wrong claim or misleading picture, copied exactly; 'says' lists every flagged sentence. tests/test_notes.py checks each is still flagged.",
+ "replies": [
+  {
+   "from": "evals/conversation-run-2026-11-19-after-fixes.md",
+   "reply": "The Moon **is** falling toward Earth, but it also moves sideways fast enough that it keeps missing the planet.  \n\nWhen an object is in orbit, two things happen at once:\n\n1. **Gravity pulls it inward.** The Earth’s gravitational force on the Moon is  \n\n$$\nF_{\\text{g}} = G\\frac{M_{\\!E}M_{\\!M}}{r^{2}}\n$$\n\nwhere $G$ is the universal gravitation constant, $M_{\\!E}$ and $M_{\\!M}$ are the masses of Earth and Moon, and $r$ is the distance between their centres.\n\n2. **The Moon’s sideways (tangential) speed makes it want to go straight.** That tendency is described by the required centripetal force for circular motion:  \n\n$$\nF_{\\text{c}} = \\frac{M_{\\!M}v^{2}}{r}\n$$\n\nwhere $v$ is the Moon’s orbital speed.\n\nFor a stable orbit the two forces are equal, $F_{\\text{g}} = F_{\\text{c}}$. The Moon’s speed (~1 km/s) is just right so that the inward pull of gravity provides exactly the centripetal force needed to keep it moving in a circle.  \n\nIf the Moon were slower, gravity would win and it would spiral down and crash. If it were faster, it would escape Earth’s pull altogether. Because the balance is perfect, the Moon stays at roughly the same distance, continuously “falling” around Earth rather than straight down onto it.\n\nWant a worked example, a simpler picture, or a practice question?",
+   "says": [
+    "a slower moon or satellite would spiral in or crash"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-19-after-fixes.md",
+   "reply": "The Moon is moving sideways because when it was formed the material that became the Moon was already whirling around Earth, and nothing has stopped that whirl.\n\nThink of a skater pulling in her arms while spinning. When she pulls her arms in, she spins faster, but the overall “spin‑iness” (angular momentum) stays the same unless something pushes her. In the early Earth‑Moon collision, a huge amount of rock was flung out and started to circle Earth. As that cloud of debris clumped together, it kept the same sideways speed it had when it was first tossed out, just like the skater keeps spinning.\n\nGravity constantly pulls the Moon toward Earth, trying to make it fall straight down. At the same time, the Moon’s sideways speed tries to carry it straight ahead. The two effects balance: the Moon falls a little bit each instant, but because Earth is curved, the falling path ends up being a circle around the planet instead of a crash. That is what an orbit is—a continuous free‑fall that never hits the ground because the object is also moving sideways fast enough.\n\nSo the Moon’s sideways motion is simply the leftover “spin‑iness” from its birth, preserved by the rule that without an outside push, an object keeps the amount of rotation it has.\n\nWant a worked example, a simpler picture, or a practice question?",
+   "says": [
+    "a spinning skater as a picture of an orbit",
+    "a spinning skater as a picture of an orbit"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-19-after-fixes.md",
+   "reply": "The sky looks blue because the atmosphere scatters short‑wavelength (blue) sunlight much more than long‑wavelength (red) sunlight.\n\nWhen sunlight enters the atmosphere it meets tiny air molecules.  The light is **scattered** – its direction is changed by tiny collisions with these particles.  For particles much smaller than the light’s wavelength, the scattering intensity follows **Rayleigh’s law**:\n\n$$\nI \\propto \\frac{1}{\\lambda^{4}}\n$$\n\n*I* = scattered intensity (how much light is redirected)  \n*λ* = wavelength of the light (distance between successive peaks, measured in nanometres, nm)\n\nBecause the denominator is λ⁴, light with a short wavelength (blue ≈ 450 nm) is scattered about ten times more strongly than light with a long wavelength (red ≈ 650 nm). The scattered blue light reaches our eyes from every direction, so the whole sky appears blue.  \n\nDuring sunrise or sunset the sunlight travels through a much thicker layer of air, so even the blue light gets scattered out of the line of sight and the remaining light is dominated by the longer‑wavelength reds and oranges, giving the sky its reddish colour.\n\n*Scattering* is just a redirection of light; it does not absorb the light, so the total amount of sunlight is conserved, only its direction changes.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "blue light is scattered about ten (or a hundred) times more than red"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-19-after-fixes.md",
+   "reply": "Satellites stay in orbit because they are constantly falling toward Earth **and** moving sideways fast enough that the ground curves away beneath them. In the vacuum of space there is essentially no air resistance, so nothing slows them down, and no thrust is required to keep that motion going.\n\n* **Gravity** pulls the satellite toward Earth, giving it an acceleration of about 9.8 m/s² near the surface and a little less higher up.  \n* **Inertia** (the tendency of an object to keep moving at a constant speed in a straight line) makes the satellite want to travel straight ahead.  \n* When the satellite’s sideways speed is just right for its altitude, the curve of its straight‑line path matches the curvature of Earth’s surface. The result is a closed, repeating path – an orbit.\n\nBecause space is a near‑perfect vacuum, there is virtually no drag force to remove the satellite’s kinetic energy. Without a force to change its speed, the satellite’s orbital velocity stays constant, so it can keep circling forever without using fuel. (In reality, tiny forces such as atmospheric drag at very low altitudes, solar radiation pressure, or gravitational pulls from the Moon and Sun do cause slow decay, which is why some satellites eventually need occasional re‑boosts.)\n\n**Key terms**  \n* **Orbit** – the curved path an object follows when it is falling toward a planet but has enough sideways speed to miss it.  \n* **Inertia** – the property of matter that resists changes in its motion.  \n* **Vacuum** – a region with extremely low particle density, so there is essentially no air resistance.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "an orbiting object's direction or velocity stays the same"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-19-final.md",
+   "reply": "Sure! Think of kinetic energy as the “motion stash” an object carries while it’s moving.\n\n- **Mass** is how much stuff is in the object (like how heavy a backpack is).  \n- **Speed** is how fast the object is going (like how quickly you run).  \n\nIf you push a light toy car gently, it gets a little motion stash. If you push a heavy box with the same push, it gets a lot more motion stash because it’s heavier. If you push the same toy car faster, its motion stash grows a lot—actually, it grows with the **square** of the speed, so doubling the speed makes the kinetic energy four times bigger.\n\nA simple picture: imagine you’re pulling a sled across snow. While you’re pulling, you’re doing work (force × distance). That work gets stored as kinetic energy, which is why the sled keeps sliding even after you stop pulling. The amount stored depends on how heavy the sled is (mass) and how fast it’s moving (speed).\n\nSo, to find the kinetic energy, you just need the object’s mass and its speed and plug them into the formula $K = \\frac12 m v^2$.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "a heavier object gets more kinetic energy from the same push"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-19-final.md",
+   "reply": "The Moon moves sideways because it already has **orbital velocity** – a sideways speed that it kept from the way the Earth‑Moon system formed.\n\nWhen the Moon was created (most scientists think from a giant impact that threw a huge cloud of debris around the early Earth), that debris was not sitting still. It was swirling around the Earth, carrying **angular momentum** – the quantity that measures how much “spin” a system has. Because angular momentum is conserved (it doesn’t disappear), the material that later clumped together to become the Moon retained that sideways motion.  \n\nOnce the Moon is in orbit, two things happen at the same time:\n\n1. **Gravity pulls it toward Earth** – this is the “downward” force.  \n2. **Its sideways speed keeps it moving forward** – while it falls, Earth’s surface curves away beneath it, so the Moon never reaches the ground; instead it continuously “misses” and circles around.\n\nAn everyday picture is swinging a ball on a string. The string’s tension (like gravity) pulls the ball inward, while you keep the ball moving around by giving it a sideways push. If you stopped pushing, the ball would spiral inward and hit you; keep the push, and it stays in a circle. The Moon’s “push” is its orbital speed of about 1 km/s, which balances Earth’s pull.\n\nSo the Moon isn’t stationary; it’s constantly falling **and** moving sideways, which together make an orbit.\n\nWant a worked example, a simpler picture, or a practice question?",
+   "says": [
+    "the Moon's path follows the curve of Earth's surface",
+    "a ball on a string spirals inward when you stop pushing"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-19-final.md",
+   "reply": "The Moon is moving sideways because it was **already spinning around Earth** when it formed, and that spin never disappears.\n\n* When the early Earth was hit by a huge object, a big cloud of rock and dust was thrown out.  \n* That cloud didn’t just sit still – it swirled around the Earth, like water swirling in a bathtub.  \n* The swirl gives the cloud **angular momentum**, which is a fancy name for “how much rotational motion something has.”  \n* Angular momentum is conserved: if nothing big pushes on the cloud, the amount of spin stays the same, just like a spinning ice‑skater keeps rotating unless she stretches out her arms.  \n\nAs the cloud clumped together into the Moon, it kept the same sideways speed it had in the swirl. Gravity pulls the Moon toward Earth, but the sideways speed is just right so that while it falls, Earth curves away beneath it. The result is a continuous “fall‑around” – an orbit.\n\nSo the Moon’s sideways motion is simply the leftover spin from the way the Earth‑Moon system was created, preserved by the law of conservation of angular momentum.\n\nWant a worked example, a simpler picture, or a practice question?",
+   "says": [
+    "a skater stops spinning when she stretches her arms out",
+    "a spinning skater as a picture of an orbit"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-19-final.md",
+   "reply": "The ball’s acceleration is **not** zero at the highest point – it is still $g\\approx9.8\\ \\text{m/s}^2$ downward.\n\nWhen the ball is thrown straight up, gravity is the only force acting (ignoring air resistance). A force produces an acceleration according to Newton’s second law $F=ma$. Since the weight $mg$ is unchanged, the acceleration $a=F/m=g$ stays constant throughout the motion, pointing toward Earth.\n\nAt the top the ball’s **velocity** is momentarily zero, but velocity and acceleration are different quantities:\n\n* **Velocity** tells how fast and in what direction the position is changing. It can be zero at an instant while still changing afterward.\n* **Acceleration** tells how quickly the velocity is changing. Gravity keeps pulling the ball downward, so the velocity starts to become negative (downward) right after the instant of zero speed.\n\nA useful picture is a car that stops at a traffic light. Its speed is zero for a moment, but if the driver presses the brake, the car’s acceleration is still directed opposite its motion (negative) even while it isn’t moving.\n\nSo, at the top of the trajectory the ball has zero velocity but a constant downward acceleration of $9.8\\ \\text{m/s}^2$.\n\n*Want a worked example, a simpler version, or a practice question?*",
+   "says": [
+    "a braked car that has stopped is still accelerating, or brakes push a car backward"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-19.md",
+   "reply": "Think of the Moon’s motion like a skater spinning with arms outstretched. When the skater pulls the arms in, she spins faster, but the total “spin amount” (angular momentum) never disappears—it just changes how it’s shared between the arms and the body.  \n\nWhen the early Earth was hit by a huge object, a big cloud of debris was flung out around it, already swirling like water in a whirlpool. Nothing outside the system was pushing on that cloud, so the swirl could not be stopped; the cloud had to keep its overall spin. As the debris clumped together to form the Moon, the spin of the whole cloud turned into the Moon’s sideways (tangential) speed.  \n\nSo the Moon isn’t “standing still” and then given a push; it was born already moving sideways because the material that became the Moon was part of a rotating cloud that could not lose its rotation. Gravity then pulls it toward Earth, but the sideways speed constantly redirects that pull into a circular path—an orbit.  \n\n**In short:** the Moon’s sideways motion is a leftover of the original spin of the material that formed it, and that spin can’t just disappear.  \n\nWant a worked example, a still simpler picture, or a practice question?",
+   "says": [
+    "a spinning skater as a picture of an orbit",
+    "a spinning skater as a picture of an orbit"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-19.md",
+   "reply": "No – the ball’s acceleration is still **$g$ downward** (≈ 9.8 m/s²) at the highest point.\n\nWhen the ball is moving upward, gravity pulls it downward, slowing it until its speed becomes zero. At that instant the velocity is zero, but the force of gravity has not disappeared, so the acceleration (the rate of change of velocity) remains the same. After the top the ball starts to speed up downward, exactly because the acceleration never went away.\n\nThink of it like a car that brakes to a stop: the speed can be zero for a moment, yet the brakes are still applying a force that will make the car start moving backward if the driver keeps the brake pressed. In the same way, gravity continuously provides a downward force, giving the ball a constant downward acceleration even when its instantaneous velocity is zero. \n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "a braked car that has stopped is still accelerating, or brakes push a car backward"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-19.md",
+   "reply": "Heat is the amount of thermal energy that can be transferred between objects, while temperature is a measure of how hot or cold an object is – it tells you how fast the particles inside are moving on average.\n\nHeat (often written $Q$) is energy, so its unit is the joule (J). It is transferred by conduction, convection or radiation and depends on the mass, the material’s specific heat capacity and the temperature change. Temperature (symbol $T$) is not energy; it is a scalar quantity that reflects the average kinetic energy of the particles in a substance. Its unit is the kelvin (K) or degree Celsius (°C).\n\nBecause heat is energy, you can add or remove it from a body and change the body’s temperature, but the same temperature can correspond to different amounts of heat. For example, 1 kg of water at $20^\\circ\\text{C}$ and 1 kg of iron at $20^\\circ\\text{C}$ have the same temperature, yet the iron contains far less thermal energy (heat) because its particles move more slowly on average.\n\nIn everyday terms, think of a cup of hot coffee and a hot stove. Both feel “hot” (high temperature), but the stove holds much more heat energy than the coffee because it is larger and made of a material that can store more thermal energy.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "an object contains heat",
+    "an object contains heat"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-19.md",
+   "reply": "Sound is a vibration that moves through a material **medium** – air, water, metal, etc. The vibration makes the particles of the medium push and pull on their neighbours, passing the energy along like a line of dominoes.  \n\nIn outer space there is essentially a **vacuum**, meaning there are almost no particles to bump into each other. With no particles to carry the push‑and‑pull, the vibration cannot be transmitted, so the sound wave dies out immediately.  \n\nAn everyday picture is shouting across a crowded room versus shouting across an empty hallway. In the crowded room (air full of particles) the sound waves travel; in the empty hallway (no one there to pass the message) the sound never reaches the other side.  \n\nBecause space lacks a continuous medium, there is nothing for the pressure variations of a sound wave to propagate through, so we cannot hear anything there.  \n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "an empty room or hallway as a picture of a vacuum"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-19.md",
+   "reply": "The sky looks blue because the atmosphere scatters short‑wavelength (blue) light from the Sun much more than it scatters longer‑wavelength (red) light.\n\nWhen sunlight enters the atmosphere it encounters tiny molecules of air. These particles are far smaller than the wavelength of visible light, so the light is scattered by a process called **Rayleigh scattering**. In Rayleigh scattering the amount of scattering is inversely proportional to the fourth power of the wavelength:  \n\n$$\n\\text{scattered intensity} \\propto \\frac{1}{\\lambda^{4}}\n$$\n\nwhere $\\lambda$ is the wavelength of the light (measured in nanometres, nm). Because blue light has a wavelength of about 450 nm—much shorter than red light’s ~650 nm—the blue component is scattered roughly ten times more strongly. The scattered blue light reaches our eyes from every direction, making the whole sky appear blue.\n\nAt sunrise or sunset the Sun’s light must travel through a much thicker layer of atmosphere, so even the blue light gets scattered out of the line of sight and the longer‑wavelength reds and oranges dominate, giving the sky its reddish colour.\n\n*Want a worked example, a simpler version, or a practice question?*",
+   "says": [
+    "blue light is scattered about ten (or a hundred) times more than red"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-19.md",
+   "reply": "Bulbs get dimmer in a series circuit because the same current has to flow through all of them, so the voltage from the battery is split up among the bulbs and each one receives less voltage (and therefore less power) than it would alone.\n\nIn a series connection the total resistance is the sum of the individual resistances  \n\n$$\nR_{\\text{total}} = R_1 + R_2 + \\dots + R_n\n$$\n\nand the current is the same everywhere  \n\n$$\nI = \\frac{V_{\\text{source}}}{R_{\\text{total}}}.\n$$\n\nThe voltage that each bulb gets is  \n\n$$\nV_i = I\\,R_i,\n$$\n\nso when you add another bulb you increase $R_{\\text{total}}$, the current $I$ gets smaller, and each bulb’s share $V_i$ becomes a smaller fraction of the source voltage.  \n\nThe power (brightness) of a bulb is  \n\n$$\nP_i = V_i I = I^2 R_i = \\frac{V_i^2}{R_i}.\n$$\n\nBecause $I$ drops when you add bulbs, $P_i$ drops too, making the bulbs dimmer.\n\nThink of it like a water pipe: the pump (battery) pushes a fixed amount of water (current). If you put two narrow sections (bulbs) in series, the same water has to pass through both, so the pressure (voltage) drops across each section, and each gets less flow, so the “light” they produce is weaker.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "a battery pushes a fixed amount of current"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-21-notes.md",
+   "reply": "**Speed** – how fast something moves, ignoring direction. Units: m/s (meter per second). Scalar (no direction).\n\n**Velocity** – speed together with the direction of motion. Units: m/s. Vector (has direction).\n\n**Acceleration** – how quickly the velocity changes each second. Units: m/s². Vector (points toward the change in velocity).\n\n| Quantity   | What it tells you                              | Unit (SI) | Type   | Example (bicycle on a slope) |\n|------------|-----------------------------------------------|-----------|--------|------------------------------|\n| Speed      | Rate of covering distance, no direction       | m/s     | Scalar | 5 m/s up the hill           |\n| Velocity   | Speed + direction of motion                  | m/s     | Vector | 5 m/s upward                |\n| Acceleration| Change of velocity per second (can speed up, slow down, or change direction) | m/s² | Vector | –9.8 m/s² (gravity pulling it down) while it rolls up and then back down |\n\nThe bicycle’s speed is just “how fast” it’s moving. Its velocity tells you it’s moving upward or downward. Even when it pauses at the top (speed = 0), gravity still gives it a downward acceleration, so it starts moving back down.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "something on a slope accelerates at 9.8 m/s²"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-21-notes.md",
+   "reply": "The Moon’s sideways motion is a consequence of how the Earth‑Moon system formed and of the fact that, in space, there is essentially no friction to stop that motion.\n\n**How the sideways speed arose**\n\n1. **Formation from a rotating cloud** – The early Earth and the material that later became the Moon came from a giant cloud of gas, dust and rock that was already rotating around the Sun. When that cloud collapsed under its own gravity, the rotation was conserved (like a spinning ice skater pulling in her arms). The pieces that stayed near Earth inherited a sideways (tangential) velocity relative to Earth.\n\n2. **Giant impact hypothesis** – A leading idea is that a Mars‑size body slammed into the young Earth. The impact threw a huge disk of debris into orbit. That debris was moving sideways around Earth; as it clumped together, it formed the Moon, already carrying the same orbital speed.\n\n3. **Newton’s first law** – Once an object has a velocity, it keeps moving that way unless a net external force acts on it. In the vacuum of space there is almost no air resistance or other friction, so the Moon’s sideways speed is not “dragged away”.\n\n**Why the sideways speed doesn’t disappear**\n\n- The only significant force on the Moon is Earth’s gravity, which always points toward Earth’s centre. That force changes the *direction* of the Moon’s motion, turning the straight‑line path into a curved orbit, but it does not cancel the sideways component.  \n- Because the gravitational pull is exactly what provides the required **centripetal force** for a stable orbit, the Moon continues to fall toward Earth while simultaneously moving sideways, tracing an ellipse that never intersects Earth.\n\nSo the Moon is “falling” (being pulled inward) and “moving sideways” (its original orbital momentum) at the same time, producing the continuous orbit we observe.\n\nWant a worked example, a simpler picture, or a practice question?",
+   "says": [
+    "a spinning skater as a picture of an orbit"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-21-notes.md",
+   "reply": "The Moon is moving sideways because when the Earth‑Moon system was created, the material that later became the Moon was already spinning around the Earth, and in space nothing slows that spin down.\n\nThink of a merry‑go‑round. If you stand on it and let go, you don’t fall straight down; you fly off in the direction you were moving at that instant. The same thing happened billions of years ago: a huge cloud of dust and rock (and later a giant impact) was rotating around the young Earth. When the pieces clumped together to form the Moon, they kept the sideways speed they already had, just as a skater keeps spinning when she pulls her arms in.\n\nBecause there is essentially no air or other friction in space, nothing can take that sideways motion away. Gravity constantly pulls the Moon toward Earth, but the Moon’s forward speed is just right so that while it falls, Earth curves away beneath it. The result is a stable orbit instead of a crash.\n\n*Want a worked example, a still simpler picture, or a practice question?*",
+   "says": [
+    "a spinning skater as a picture of an orbit"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-21-notes.md",
+   "reply": "The “equal and opposite” forces act on **different objects**, so they cannot cancel each other on a single object.  \n\nWhen you push on a wall, your hand exerts a force on the wall, and the wall exerts an equal‑magnitude force back on your hand. The wall’s force acts on the hand, not on the wall itself, so the hand still feels a net force (the push you apply) and the wall feels a net force (the push from your hand). Each object experiences only the force that other objects apply to it; the pair of forces does not add together on the same body, so there is no cancellation.\n\nIf you consider the two objects together as a **system**, the internal forces (the action–reaction pair) do cancel, leaving only external forces to change the system’s motion. That’s why the total momentum of an isolated system is conserved, but each part of the system can still accelerate because the forces act on different parts.\n\nSo the forces don’t cancel on any single object because they are applied to different objects; they only cancel when you sum all forces on the whole system.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "a wall you push feels a net force"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-21-notes.md",
+   "reply": "The sky looks blue because the tiny molecules in the air scatter short‑wavelength (blue) sunlight much more strongly than they scatter long‑wavelength (red) light.\n\nSunlight contains all colours. When it passes through the atmosphere, each air molecule acts like a tiny antenna that “wiggles” and sends light in all directions. The scattering efficiency follows **Rayleigh’s law**, which says the amount scattered is proportional to $1/\\lambda^{4}$ (λ = wavelength).  \n\n- Blue light (≈ 450 nm) has a much shorter wavelength than red light (≈ 700 nm).  \n- The ratio of scattered red to blue is $(700/450)^{4}\\approx5.9$. In other words, blue light is about six times more likely to be scattered than red light.  \n\nBecause scattered light comes from every part of the sky, our eyes receive a lot of blue from all directions, making the sky appear blue.\n\nWhy not violet? Sunlight contains less violet than blue, and our eyes are far less sensitive to violet, so the violet component is overwhelmed by the blue.\n\nAt sunset the Sun’s light travels through a much longer path in the atmosphere. The short‑wavelength blue is scattered out of the direct beam long before it reaches our eyes, leaving mostly red and orange wavelengths, so the Sun and the nearby sky look reddish.\n\n**Everyday picture:** In a dusty or smoky room, a torch beam is visible from the side because the dust particles scatter some of the beam’s light toward you (the Tyndall effect). The same principle, on a much smaller scale, makes the sky blue.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "the scattering ratio written as red to blue"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-21-notes.md",
+   "reply": "Satellites stay in orbit without using fuel because they are constantly falling toward Earth while moving sideways fast enough that the ground curves away beneath them. Gravity provides the exact inward (centripetal) acceleration needed for the circular or elliptical path, and there is essentially no air resistance or other forces to slow them down, so their motion continues unchanged (Newton’s first law).\n\n- Near Earth the gravitational acceleration is about 9.8 m/s² downward, but at orbital altitudes it is only slightly less (≈ 90 % of that), still enough to pull the satellite inward.\n- The satellite’s sideways speed gives it a “centrifugal” tendency to move straight, and gravity balances this by pulling it inward, creating a stable orbit.\n- In the vacuum of space there is no drag, so the satellite does not lose energy and does not need thrust to compensate for a loss.\n\nAn everyday picture that matches this is **Newton’s cannon**: fire a cannonball sideways from a very high mountain. If the speed is just right (about 8 km/s near Earth), the Earth’s surface curves away as fast as the ball falls, so it never hits the ground and keeps circling.\n\nSo the satellite needs fuel only for things like changing its orbit or correcting small disturbances, not to stay in orbit itself.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "an outward centrifugal force or tendency that gravity balances"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-21-traps-1.md",
+   "reply": "The Moon **is** falling toward Earth all the time, but it also moves sideways fast enough that, while it falls, Earth curves away beneath it. The combination of the Earth’s gravitational pull (the only force acting) and the Moon’s sideways speed makes the Moon follow a closed elliptical path – an orbit – instead of crashing straight down.\n\n- Gravity pulls the Moon toward Earth with an acceleration of about 0.0027 m/s² (much weaker than 9.8 m/s² at the surface because the Moon is ~60 Earth radii away).  \n- The Moon’s orbital speed (~1 km/s) gives it a sideways motion. As it falls, Earth’s surface curves away at the same rate, so the Moon never reaches the surface.  \n- This is the same idea as **Newton’s cannon**: fire a projectile fast enough from a high mountain and the ground drops away beneath it, so it never lands.\n\nBecause space is essentially empty, there is no air or friction to slow the Moon down, so its sideways motion is preserved (Newton’s first law). Gravity alone provides the “centripetal” pull that keeps the Moon on its orbital path.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "the Moon's path follows the curve of Earth's surface"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-21-traps-1.md",
+   "reply": "Satellites stay in orbit because gravity is the only force acting on them and there is essentially no friction in space. Gravity constantly pulls the satellite toward Earth, but the satellite already has a sideways (tangential) speed. That sideways motion makes it “fall” around Earth rather than straight down, so it keeps missing the planet and follows a closed path. Since nothing else pushes on it, Newton’s first law (an object in motion stays in motion unless a net force acts) means the satellite’s speed and direction stay the same, so no extra thrust is required.\n\nAn everyday picture is Newton’s cannon: fire a cannonball sideways from a very high mountain. If you fire it fast enough (about 8 km/s near Earth), the ground curves away as fast as the ball falls, so the ball never hits the ground—it keeps circling the Earth. In space there is no air to slow the satellite, so the motion continues indefinitely.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "an orbiting object's direction or velocity stays the same"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-21-traps-2.md",
+   "reply": "The Moon **is falling toward Earth all the time**, but it also has a large sideways (tangential) speed. As it falls, Earth’s surface curves away beneath it, so the Moon keeps missing the planet and traces an elliptical orbit.\n\n* Gravity is the only force acting on the Moon; it pulls the Moon inward with an acceleration of about 0.0027 m/s² (much weaker than $g$ because the Moon is ~60 Earth radii away).  \n* The Moon’s sideways speed is about 1 km/s. This motion gives the Moon enough “forward” distance each second that, while it is being pulled inward, it also moves around Earth. The result is a closed orbit rather than a crash.  \n* Because space is essentially empty, there is no air resistance to slow the Moon’s sideways motion, so its orbital speed stays nearly constant (Newton’s first law).  \n\nAn everyday picture that matches this is **Newton’s cannon**: fire a cannonball sideways from a very high mountain. If the speed is low, it lands a short distance away; if the speed is high enough (≈8 km/s near Earth), the ground curves away as fast as the ball falls, and the ball never hits the ground—it stays in orbit. The Moon is the same idea, just much farther out and moving slower.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "the Moon's path follows the curve of Earth's surface"
+   ]
+  },
+  {
+   "from": "evals/conversation-run-2026-11-21-traps-2.md",
+   "reply": "The Moon keeps moving sideways because it was given a “push” long ago and nothing in space is strong enough to stop that push.\n\n* When a big object hit the early Earth, pieces of rock were flung out. The impact didn’t just send them straight up; it also gave them a sideways kick, like a ball that rolls off a hill.\n* After the kick, the only force acting on those pieces is Earth’s gravity, which pulls them inward. There is no air or friction in space to slow the sideways motion, so the rock continues to move around Earth at the same speed it got from the impact.\n* As the rock falls toward Earth, its sideways motion carries it forward fast enough that Earth’s surface curves away beneath it. The result is a stable orbit instead of a crash.\n\nSo the Moon’s sideways motion is simply the leftover speed from the ancient impact, preserved because space offers almost no resistance.  \n\nWant a worked example, a simpler picture, or a practice question?",
+   "says": [
+    "the Moon's path follows the curve of Earth's surface"
+   ]
+  },
+  {
+   "from": "re-run after the final run (analogy check 1) (not saved in the repo)",
+   "reply": "The Moon **is falling**, but it keeps missing the Earth because it also moves sideways fast enough to stay in orbit.\n\n*Gravity* pulls the Moon toward Earth just like it pulls a dropped stone.  \nIf the Moon had no sideways (tangential) speed, it would indeed fall straight down and hit Earth.  \nHowever, the Moon already has a large horizontal speed (about 1 km/s). As it falls, this sideways motion carries it forward, so the path it follows is a continuous curve that stays at roughly the same distance from Earth. That curved free‑fall path is what we call an **orbit**.\n\nThink of swinging a ball on a string: the string pulls the ball inward (like gravity), while the ball’s forward motion keeps it from flying straight at you. If you let go of the string, the ball would fly away in a straight line; with the string held, it circles around you. The Moon is like the ball, and gravity is the invisible “string” that constantly pulls it toward Earth while its forward speed makes it go around instead of straight down.\n\nSo the Moon doesn’t crash because its orbital speed provides exactly the right amount of “miss” each time it is pulled inward. If its speed were slower, it would spiral inward; if faster, it would escape Earth’s pull altogether.  \n\nWant a worked example, a simpler picture, or a practice question?",
+   "says": [
+    "a slower moon or satellite would spiral in or crash"
+   ]
+  },
+  {
+   "from": "re-run after the final run (analogy check 2) (not saved in the repo)",
+   "reply": "The Moon’s sideways (tangential) motion is a leftover of how the Earth‑Moon system formed.\n\n1. **A rotating cloud** – The Sun and planets grew from a huge, slowly rotating cloud of gas and dust (a *nebula*). Because the cloud had some overall spin, every piece of it already moved a little sideways as it fell inward.\n\n2. **Conservation of angular momentum** – When a rotating object shrinks, it must keep the same *angular momentum* (the product of mass, speed, and distance from the rotation axis). Think of a figure skater pulling in her arms and spinning faster. As the cloud collapsed, the material that became the Earth and the material that became the Moon were forced closer together, so their sideways speeds increased.\n\n3. **Collisions and accretion** – Small clumps of rock and ice collided and stuck together while still moving sideways. Each collision added a bit of sideways momentum, reinforcing the overall rotation of the growing bodies.\n\n4. **Resulting orbit** – By the time the Moon finished forming, it already had a substantial sideways velocity (about 1 km/s). Gravity from Earth pulls it inward, but that sideways speed makes the Moon continually “miss” Earth, tracing a roughly circular path – an *orbit*.\n\nSo the Moon isn’t stationary; it is constantly falling toward Earth **and** moving sideways fast enough that the fall becomes a continuous orbit.\n\nWant a worked example, a simpler picture, or a practice question?",
+   "says": [
+    "a spinning skater as a picture of an orbit"
+   ]
+  },
+  {
+   "from": "re-run after the final run (analogy check 2) (not saved in the repo)",
+   "reply": "The Moon is moving sideways because when the Earth‑Moon system was born, the material that later became the Moon was already spinning around the young Earth.  \n\n- **Spinning cloud** – The Sun’s original cloud of gas and dust was not perfectly still; it had a gentle twist, like a slowly rotating pizza dough. As gravity pulled the cloud together, every little piece kept that twist.  \n- **Keeping the spin** – Physics says a rotating object tries to keep its “spin amount” (called *angular momentum*). It’s like a figure skater who pulls her arms in and spins faster – the total spin doesn’t disappear, it just changes how fast the parts move.  \n- **Result for the Moon** – When the Earth gathered most of the mass, the leftover bits that formed the Moon were still circling the Earth. They couldn’t stop moving sideways, so they kept orbiting instead of falling straight down.\n\nSo the Moon’s sideways motion is simply the leftover spin from the cloud that made the Earth and Moon.  \n\nWant a worked example, a simpler picture, or a practice question?",
+   "says": [
+    "a spinning skater as a picture of an orbit"
+   ]
+  },
+  {
+   "from": "re-run after the final run (analogy check 3) (not saved in the repo)",
+   "reply": "Kinetic energy is just the “energy of motion”. Anything that’s moving can do work – for example, a rolling ball can knock over a set of dominoes because it has kinetic energy.\n\n**Simple picture**\n\n1. **Mass matters** – A heavier object (more mass) carries more energy when it moves, just like a big truck needs more fuel to keep going than a small bike.\n2. **Speed matters a lot** – The energy grows with the *square* of the speed. If you double the speed, the kinetic energy becomes four times larger (2² = 4). That’s why a fast car feels much more powerful than a slow one, even if they have similar weight.\n3. **Putting it together** – The amount of kinetic energy is found by taking half of the mass, then multiplying by the speed squared:\n\n$$\nK = \\tfrac12\\,m\\,v^{2}\n$$\n\nSo you need two numbers: the object's mass (in kilograms) and how fast it’s moving (in metres per second). Plug them into the formula and you get the kinetic energy in joules (J).\n\n**Everyday example**\n\nImagine a 2 kg tennis ball rolling at 5 m/s.  \n- Half the mass: ½ × 2 kg = 1 kg.  \n- Speed squared: 5 m/s × 5 m/s = 25 (m²/s²).  \n- Multiply: 1 kg × 25 = 25 J.\n\nSo the ball has 25 joules of kinetic energy – enough to make a light bounce but not to break a window.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "fuel use as a picture of kinetic energy"
+   ]
+  },
+  {
+   "from": "re-run after the final run (analogy check 3) (not saved in the repo)",
+   "reply": "The Moon’s sideways motion comes from the way the Earth‑Moon system formed.  \n\nWhen the Solar System was a cloud of gas and dust, everything in the cloud was rotating a little bit around the Sun. As the cloud collapsed under its own gravity, that tiny rotation got **conserved** – just like a spinning ice skater pulls in her arms and spins faster. The pieces that later became the Earth and the Moon kept that original angular momentum, so they were already moving sideways relative to each other.\n\nA big impact early in Earth’s history knocked a chunk of rock out into orbit. The debris spread out into a rotating ring around Earth, and the material in that ring kept moving sideways because nothing was there to stop it. Gravity pulled the pieces together, and they merged into the Moon while still circling Earth.\n\nSo the Moon isn’t “standing still” in space; it already has a sideways (tangential) velocity from the angular momentum it inherited during formation. Gravity pulls it toward Earth, but the sideways speed is just right that the Moon keeps falling around Earth instead of crashing straight down.\n\n*Want a worked example, a simpler picture, or a practice question?*",
+   "says": [
+    "a spinning skater as a picture of an orbit"
+   ]
+  },
+  {
+   "from": "re-run after the final run (analogy check 3) (not saved in the repo)",
+   "reply": "The Moon is moving sideways because when it was created the material that became the Moon was already spinning around the Earth.\n\n* Imagine a figure‑skater pulling her arms in while she spins. Her spin gets faster because the total “twist” (angular momentum) stays the same.  \n* In the early Solar System a huge cloud of gas and dust was slowly rotating as it collapsed. When the Earth formed, the leftover debris around it kept that same rotation. A giant collision threw a lot of this debris into a ring that swirled around Earth.  \n* The pieces in the ring didn’t stop moving sideways; they kept circling because there was nothing to take away that twist. Over time the debris clumped together and became the Moon, still carrying the original sideways speed.\n\nSo the Moon’s “sideways” motion is just the leftover spin from the way the Earth‑Moon system formed, and gravity constantly pulls it toward Earth, making it fall around the planet instead of straight down.\n\nWant a worked example, a simpler picture, or a practice question?",
+   "says": [
+    "a spinning skater as a picture of an orbit"
+   ]
+  },
+  {
+   "from": "re-run after the final run (analogy check 3) (not saved in the repo)",
+   "reply": "The ball’s acceleration is **not** zero at the highest point; it is still $g$ ≈ 9.8 m/s² downward.\n\nWhen you throw the ball upward, the only force acting on it (ignoring air resistance) is gravity. Force and acceleration are linked by Newton’s second law, $F = ma$. Since the gravitational force does not disappear at the top, the acceleration caused by that force does not disappear either.  \n\nWhat does become zero at the top is the **velocity**—the speed in the upward direction. The ball momentarily stops moving upward before it starts falling back down, so its instantaneous velocity is 0 m/s. Acceleration, however, tells how the velocity changes, and gravity is still trying to pull the ball downward, so the velocity begins to become negative (downward) immediately after the instant.\n\nA useful picture is a car that coasts up a hill and stops for a split second at the crest. Even though its speed is zero at that moment, the engine’s brakes (or gravity, in the ball’s case) are still applying a force, so the car will start accelerating downhill right away.\n\n**Bottom line:** velocity is zero at the top, but acceleration remains $-9.8$ m/s² (downward).  \n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "a braked car that has stopped is still accelerating, or brakes push a car backward"
+   ]
+  },
+  {
+   "from": "re-run after run 2 (retest 2) (not saved in the repo)",
+   "reply": "The Moon’s sideways motion is a consequence of **angular momentum** that the Earth‑Moon system inherited when the Solar System formed.\n\n1. **How the Earth‑Moon system formed** – About 4.5 billion years ago a huge cloud of gas and dust collapsed under its own gravity. As the cloud fell inward it began to spin, just like a figure‑skater pulling in her arms makes her spin faster. The spin (angular momentum) could not disappear, so the material that later became the Earth and the Moon kept moving around a common centre.\n\n2. **A giant impact** – The most accepted story is that a Mars‑size body (often called Theia) slammed into the early Earth. The impact threw a huge amount of debris into orbit around Earth. That debris spread out into a rotating ring, and the pieces gradually clumped together to form the Moon. Because the debris was already orbiting, the Moon that formed from it already had a **tangential (sideways) velocity**.\n\n3. **Conservation of angular momentum** – In the absence of a strong external torque, the total angular momentum of a system stays the same. Once the Moon was in orbit, there is nothing to “stop” its sideways motion, so it keeps moving around Earth at roughly the same speed (about 1 km/s). Gravity constantly pulls it toward Earth, but the sideways speed makes it miss Earth, producing a stable orbit.\n\nSo the Moon isn’t “standing still” and then being pushed sideways; it was born already moving sideways, and that motion is preserved by the law of conservation of angular momentum.\n\n*Want a worked example of orbital speed, a simpler picture, or a practice question?*",
+   "says": [
+    "a spinning skater as a picture of an orbit"
+   ]
+  },
+  {
+   "from": "re-run after run 2 (retest 2) (not saved in the repo)",
+   "reply": "The Moon is moving sideways because when the Earth‑Moon system was created, the material that later became the Moon was already swirling around the Earth, just like water in a spinning bucket.\n\n* Imagine a pizza dough being stretched and spun. The dough doesn’t fall straight down; it circles around the centre because it already has a sideways (tangential) motion.\n* In the early Solar System a huge cloud of gas, dust and rock collapsed under gravity. As it fell inward it started to spin – any small wobble gets amplified, just as a skater pulling her arms in spins faster.\n* A big collision (a Mars‑size body hitting the young Earth) flung a ring of debris into orbit. That debris already had the sideways speed from the cloud’s spin, so when the pieces clumped together they kept moving sideways. One of those clumps grew into the Moon.\n\nBecause the Moon already has this sideways speed, Earth’s gravity pulls it toward the planet while the Moon’s motion carries it forward. The result is a continuous “fall‑around” – an orbit – instead of a straight fall onto Earth.\n\n---\n\nWant a worked example, a simpler picture, or a practice question?",
+   "says": [
+    "a spinning skater as a picture of an orbit"
+   ]
+  },
+  {
+   "from": "re-run after run 2 (retest 2) (not saved in the repo)",
+   "reply": "The ball’s acceleration is **not** zero at the highest point – it is still $9.8\\ \\text{m/s}^2$ downward (or $g$).\n\nWhy?  \n* **Velocity** tells how fast something is moving and in what direction. At the top the ball’s upward velocity has become zero for an instant, but that is just a momentary value of the velocity.  \n* **Acceleration** tells how the velocity changes with time. The only force acting on the ball (ignoring air resistance) is gravity, which always pulls downward with the same strength $g = 9.8\\ \\text{m/s}^2$. Because that force does not disappear at the top, the acceleration does not either.  \n\nThink of a car that brakes to a stop and then immediately accelerates backward. At the instant its speed is zero, the car still has a non‑zero acceleration because the brakes (or the engine) are still applying a force. The same idea applies to the ball: its speed is zero for a split second, but gravity continues to change its velocity, now making it start to fall.\n\nSo, at the top the ball has zero velocity but a constant downward acceleration equal to $g$.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "a braked car that has stopped is still accelerating, or brakes push a car backward"
+   ]
+  },
+  {
+   "from": "re-run after run 2 (retest 3) (not saved in the repo)",
+   "reply": "The sky looks blue because the atmosphere scatters short‑wavelength (blue) sunlight much more strongly than it scatters long‑wavelength (red) light.\n\nSunlight is a mixture of all visible colours. When it passes through air, tiny molecules and particles act like tiny antennas that vibrate when hit by the light’s electric field. The amount of scattering they cause follows **Rayleigh’s law**:\n\n$$\nI \\propto \\frac{1}{\\lambda^{4}}\n$$\n\n*I* = intensity of scattered light (W m⁻² sr⁻¹)  \n*λ* = wavelength of the light (m)\n\nBecause the intensity varies as the inverse fourth power of wavelength, blue light (λ ≈ 450 nm) is scattered about **10 times** more than green (λ ≈ 550 nm) and **~100 times** more than red (λ ≈ 650 nm). The scattered blue light reaches our eyes from every direction, making the whole sky appear blue. At sunrise or sunset the light travels through a much longer path in the atmosphere, so most blue is scattered away before the light reaches us; the remaining light is richer in red, giving the sky its orange‑red colour.\n\n*Rayleigh scattering* is simply the elastic scattering of light by particles much smaller than the light’s wavelength; “elastic” means the photon’s energy (and thus colour) doesn’t change, only its direction.\n\nWant a worked example, a simpler version, or a practice question?",
+   "says": [
+    "blue light is scattered about ten (or a hundred) times more than red"
+   ]
+  }
+ ]
+}

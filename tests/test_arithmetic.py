@@ -45,7 +45,7 @@ def test_obvious_slips_are_found_in_plain_text_too():
 def test_the_note_appears_under_an_ai_reply_and_never_claims_the_rest_is_checked():
     tutor = lambda question, history=(): (SKY_2 + "\n\nWant a worked example?", "test-model", None)  # noqa: E731
     answer = make_answer("Why is the sky blue?", tutor=tutor)
-    assert answer.response_type == AI_TUTOR and answer.verification == "LLM response; not independently verified"
+    assert answer.response_type == AI_TUTOR and answer.verification.startswith("LLM response; not independently verified")
     assert answer.text.endswith("(650/450)^4 is about 4.35, not 10. The rest of the reply is not checked.*")
 
 
@@ -57,3 +57,11 @@ def test_a_reply_with_right_sums_gets_no_note():
 def test_nothing_but_arithmetic_is_ever_run():
     assert wrong_sums("__import__('os').system('echo hi') = 3") == []
     assert wrong_sums("$9^{9^{9}} = 1$") == []          # far too big: skipped, not computed
+
+
+def test_a_unit_written_with_a_superscript_power_is_not_squared():
+    # C06 in the live run of 21 Nov 2026: a correct sum was flagged as "9.8^2 × 0.5 is about 48, not 24".
+    import json
+    from pathlib import Path
+    text = json.loads((Path(__file__).parent / "data" / "c06_unit_power.json").read_text(encoding="utf-8"))["text"]
+    assert wrong_sums(text) == []

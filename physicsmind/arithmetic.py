@@ -75,8 +75,9 @@ def _candidates(text: str) -> list[str]:
 def _clean(s: str) -> str:
     s = re.sub(r"\s", " ", s)                                    # the AI writes "650\u202fnm" with narrow spaces
     s = s.replace("**", " ")                                     # Markdown bold
-    # Units in maths, with their own power: "9.8\ \text{m/s}^2" is 9.8, not 9.8 squared.
-    s = re.sub(r"\\(?:text|mathrm|mathit|operatorname)\s*\{[^{}]*\}(?:\s*\^\s*(?:\{[^{}]*\}|-?\d))?", " ", s)
+    # Units in maths, with their own power: "9.8\ \text{m/s}^2" is 9.8, not 9.8 squared; so is "\text{m/s}²"
+    # (C06 in the 21 Nov live run: "9.8\ \text{m/s}² \times 0.5 = 4.9\ \text{m/s}²" was flagged as "48, not 24").
+    s = re.sub(r"\\(?:text|mathrm|mathit|operatorname)\s*\{[^{}]*\}(?:\s*\^\s*(?:\{[^{}]*\}|-?\d)|\s*[²³])?", " ", s)
     s = re.sub(rf"(\d)\s*{_UNITS}(?:\s*(?:\^\s*\{{?-?\d\}}?|[²³]))?(?![A-Za-z])", r"\1 ", s)   # "650 nm" -> "650"
     s = re.sub(r"\\(?:left|right|displaystyle|tfrac|dfrac)", lambda m: "\\frac" if "frac" in m[0] else "", s)
     for _ in range(4):                                           # \frac{a}{b}, innermost first

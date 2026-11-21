@@ -194,6 +194,43 @@ Known limitations of 0.5.0:
 - The daily allowance counter lives in the app's memory; a reboot resets it.
 - "What if it were 30 m/s?" is answered by the AI, unchecked (0.6).
 
+### Explanation notes (on dev, not committed, 19-21 Nov 2026)
+
+Design: `docs/explanation-library.md`. Notes: `physicsmind/data/notes.json` (9 concepts: acceleration, Newton's first
+law, Newton's third law, kinetic energy, heat and temperature, gravity and orbits, sound needing a medium,
+scattering and the blue sky, circuits). Review sheet for a teacher: `docs/explanation-notes-review.md`. Live
+evaluation read by hand: `evals/conversation-review-2026-11-21.md`.
+
+Genuinely fixed (checked by code, with tests):
+- Every AI answer is checked for 26 known wrong claims or misleading pictures. They flag 40 sentences in the 355 saved
+  AI replies from 19 and 21 Nov. All 40 were read and none is a false alarm. The exact replies are in
+  `tests/data/live_wrong_claims.json`. A flagged answer is rewritten once; if it still says it, the student sees a
+  ⚠️ correction from the notes under it.
+- An AI line that pretends to be PhysicsMind's checked result (✅, 🔢, "[Checked by …") is removed. A sentence
+  claiming the answer was checked or verified by PhysicsMind gets a correction.
+- The caption under every AI answer says which notes guided it, "draft" until a teacher reviews them, or that no
+  note covered it. It still says "not independently verified".
+- The sum check no longer reads a unit's "²" as squaring (it had put "48, not 24" under a correct answer, C06, 21 Nov).
+- Tests: 407 passed; evaluation 140 / 140, 0 dangerous; 38 / 38 scripted turns
+  offline. The reader and the solver are unchanged.
+
+What the live evaluation showed (21 Nov, Groq only, 82 AI answers in a full run and two trap-question re-runs):
+- The errors the notes were written for did not come back in any of the 36 trap-question answers: braked car, heavy
+  box, crashing Moon, "contains heat", empty hallway, "ten times", fixed current.
+- New mistakes appeared instead, mostly milder and mostly about orbits: 4 answers with a wrong fact, 8 with a
+  misleading picture, 2 practice questions without enough data. That is about one answer in seven with a problem,
+  not clearly better than before the notes. Each new mistake now has a check, added after the runs, so those
+  checks are tested on the exact texts but not yet in a live run.
+
+Not yet verified or not fixed:
+- **AI explanations are still not dependable.** Notes prevent the errors written down; the AI then makes others.
+- The notes themselves: drafts by the developer from NCERT and OpenStax, **not reviewed by a teacher**.
+- New wordings of the same misconceptions, and misconceptions not in the notes, are not caught.
+- An AI practice question can lack data (an orbit question with no planet radius); nothing checks that.
+- Cost: about 1,770 tokens per AI call with the notes (1,340 before); the orbits note alone is about 800 tokens.
+  With the default shared allowance of 150,000 tokens a day, that is about 85 AI answers a day for the whole app,
+  and Groq's own limit is 200,000 tokens in any 24 hours, shared with testing.
+
 ## Evaluation set (15 Nov 2026)
 - 100 questions in `evals/questions.json`, written before PhysicsMind was run on them; expected heights worked out
   by hand and rechecked with plain arithmetic in `tests/test_eval.py`.
@@ -239,9 +276,9 @@ steps: merge `dev` into `main`, check the version label live, set `AI_QUESTIONS_
 the supervised student test (`docs/student-test-0.5.md`), and back to `"10"` afterwards.
 
 Measured on 19 Nov 2026 (`evals/conversation-review-2026-11-19.md`): 1,338 tokens per AI answer on average (the
-instructions are about 950 of them). Groq answered 321,016 tokens in one day without refusing, so the "200,000
-tokens a day" on its limits page does not appear to apply to this free account; 1,000 answers a day and 8,000 tokens
-a minute do. Still worth confirming on the Groq dashboard before raising the per-visit allowance for good.
+instructions are about 950 of them). Groq answered 321,016 tokens before refusing, but it did then refuse
+with "tokens per day (TPD): Limit 200000", counted over the last 24 hours. So the 200,000-token daily limit applies
+(the earlier statement that it didn't was wrong), together with 1,000 answers a day and 8,000 tokens a minute.
 
 Proposed for after 0.5: decide how to make AI explanations dependable for the most common school questions
 (reviewed explanations, or a second check of each AI answer), since instructions alone leave wrong comparisons.

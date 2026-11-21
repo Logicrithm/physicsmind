@@ -27,8 +27,12 @@ ABOUT = """
   shared fairly between everyone testing.
 - It remembers the last few messages, so you can ask "explain that more simply", "why?", "give me a question to
   try" or "is my answer right?". Asking about something new starts a fresh topic; **New chat** clears everything.
-- If a plain sum in an AI answer works out differently (for example "(650/450)⁴ ≈ 10"), a line under the answer
-  says so. Nothing else in an AI answer is checked.
+- For some common school topics (acceleration, Newton's first and third laws, kinetic energy, heat, orbits, sound,
+  the blue sky, circuits) the AI is given PhysicsMind's notes: checked facts and examples. The caption under the answer says
+  which notes were used. They are **drafts until a teacher reviews them**.
+- If an AI answer repeats a known mistake from those notes, it is rewritten; if it still says it, a ⚠️ line under
+  the answer corrects it. If a plain sum works out differently (for example "(650/450)⁴ ≈ 10"), a line says so.
+  Nothing else in an AI answer is checked.
 - Its answers are kept short and in plain words. For a calculation it lists what is given, shows the steps, and
   gives the result at the end. If one is hard to read, choose "Hard to read / looks broken" below it.
 
