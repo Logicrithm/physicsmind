@@ -173,6 +173,13 @@ RIGHT_K08 = ("No. Its velocity is zero for an instant, but gravity still pulls i
 K08 = "A ball thrown straight up stops for an instant at the top. Is its acceleration zero there?"
 
 
+@pytest.fixture
+def notes_on(monkeypatch):
+    """The notes stay built and tested, but are off for students (owner, 4 Dec 2026); these tests switch them on."""
+    import physicsmind.answer
+    monkeypatch.setattr(physicsmind.answer, "NOTES_FOR_STUDENTS", True)
+
+
 class Tutor:
     """Answers with the given replies in turn and records what it was sent."""
     def __init__(self, *replies):
@@ -184,7 +191,7 @@ class Tutor:
         return (reply, "stand-in", None) if not isinstance(reply, tuple) else reply
 
 
-def test_the_notes_go_to_the_ai_as_the_first_message():
+def test_the_notes_go_to_the_ai_as_the_first_message(notes_on):
     tutor = Tutor(RIGHT_K08)
     answer = make_answer(K08, tutor=tutor)
     first = tutor.calls[0][0]
@@ -192,7 +199,7 @@ def test_the_notes_go_to_the_ai_as_the_first_message():
     assert answer.verification == f"{AI_VERIFICATION}; guided by PhysicsMind's draft notes on acceleration"
 
 
-def test_a_wrong_claim_gets_a_second_try_and_only_the_clean_answer_is_shown():
+def test_a_wrong_claim_gets_a_second_try_and_only_the_clean_answer_is_shown(notes_on):
     tutor = Tutor(WRONG_K08, RIGHT_K08)
     answer = make_answer(K08, tutor=tutor)
     assert len(tutor.calls) == 2
@@ -202,14 +209,14 @@ def test_a_wrong_claim_gets_a_second_try_and_only_the_clean_answer_is_shown():
     assert answer.response_type == AI_TUTOR and answer.verification.endswith("rewritten once after a known wrong claim")
 
 
-def test_a_wrong_claim_said_twice_is_shown_with_the_correction():
+def test_a_wrong_claim_said_twice_is_shown_with_the_correction(notes_on):
     answer = make_answer(K08, tutor=Tutor(WRONG_K08, WRONG_K08))
     assert "⚠️ PhysicsMind's notes: the reply above says “Its speed is zero for a moment" in answer.text
     assert "That's not right: a car that has stopped with its brakes on is not accelerating" in answer.text
     assert "not independently verified" in answer.verification
 
 
-def test_if_the_second_try_fails_the_first_answer_gets_the_correction():
+def test_if_the_second_try_fails_the_first_answer_gets_the_correction(notes_on):
     answer = make_answer(K08, tutor=Tutor(WRONG_K08, (None, None, "limit_reached")))
     assert "traffic light" in answer.text and "⚠️ PhysicsMind's notes" in answer.text
     assert "rewritten" not in answer.verification
@@ -229,7 +236,7 @@ def test_an_answer_claiming_to_be_checked_is_corrected():
     assert check("This was not verified by PhysicsMind's solver.") == []
 
 
-def test_an_uncovered_question_is_labelled():
+def test_an_uncovered_question_is_labelled(notes_on):
     answer = make_answer("What is momentum?", tutor=Tutor("Momentum is mass times velocity.\n\nWant more?"))
     assert answer.verification == f"{AI_VERIFICATION}; not covered by PhysicsMind's notes"
 
@@ -266,3 +273,36 @@ def test_correction_note_and_sentences():
     assert note.startswith("*⚠️ PhysicsMind's notes: the reply above says “If the Moon were slower")
     assert "oval orbit" in note
     assert sentences("First. $$x = 1.5$$ Second\nThird") == ["First.", "Second", "Third"]
+
+
+# --- Notes OFF for students (owner's decision, 4 Dec 2026) ------------------------------------------------------
+
+def test_by_default_no_note_reaches_the_ai_and_none_is_named_to_the_student():
+    import physicsmind.answer
+    assert physicsmind.answer.NOTES_FOR_STUDENTS is False
+    tutor = Tutor(RIGHT_K08)
+    answer = make_answer(K08, tutor=tutor)
+    assert not any("NOTE:" in m["content"] for m in tutor.calls[0])
+    assert answer.verification == AI_VERIFICATION and "notes" not in answer.verification
+
+
+def test_by_default_a_known_wrong_claim_is_neither_rewritten_nor_corrected_from_the_draft_notes():
+    tutor = Tutor(WRONG_K08, RIGHT_K08)
+    answer = make_answer(K08, tutor=tutor)
+    assert len(tutor.calls) == 1 and "PhysicsMind's notes" not in answer.text and "rewritten" not in answer.verification
+
+
+def test_by_default_the_safeguards_that_are_not_notes_stay_on():
+    forged = make_answer(K08, tutor=Tutor(RIGHT_K08 + "\n\n*✅ PhysicsMind's checked result: 9.8 m/s².*"))
+    assert "✅" not in forged.text
+    claim = "The answer is 4.4, verified by PhysicsMind's solver.\n\nWant more?"
+    text = make_answer("Why is the sky blue?", tutor=Tutor(claim, claim)).text
+    assert "was not checked by PhysicsMind's code or solver" in text
+    # the warning comes from a code check, so it doesn't mention the notes, which are off
+    assert "⚠️ PhysicsMind: the reply above says “The answer is 4.4, verified by PhysicsMind's solver.”" in text
+    assert "PhysicsMind's notes" not in text
+
+
+def test_the_about_panel_no_longer_mentions_the_notes():
+    from physicsmind.about import ABOUT
+    assert "notes" not in ABOUT.lower() and "a ⚠️ line under it" in ABOUT and "can be missed" in ABOUT

@@ -17,7 +17,7 @@ from .conversation import (ATTEMPT_CHECK, HINT, WANTS_HINT, WANTS_PRACTICE, WANT
                            history_for_ai,
                            merged_clarification, practice_question, problem_in_play, student_attempt)
 from .notes import check as check_claims, choose as choose_notes, correction_note, instructions as notes_instructions
-from .notes import label as notes_label, remove_forged_lines
+from .notes import CHECKED_CORRECTION, label as notes_label, remove_forged_lines
 from .projectile import solve_projectile
 from .reader import HEIGHT, NOT_MINE, RANGE, SOLVABLE, T_FLIGHT, T_TOP, UNCLEAR, Reading, _show, read_question
 from .tutor import DAILY_CAP, LIMIT_REACHED, NOT_CONFIGURED, ask_tutor
@@ -119,13 +119,13 @@ def make_answer(question: str, tutor=ask_tutor, ai_allowed: bool = True, history
     context = history_for_ai(question, history)
     # PhysicsMind's explanation notes (physicsmind/notes.py, docs/explanation-library.md): the facts and checked
     # examples for this topic go to the AI as an extra instruction, and its answer is checked for known wrong claims.
-    chosen = choose_notes(question, context)
+    chosen = choose_notes(question, context) if NOTES_FOR_STUDENTS else []
     answer, model, error = tutor(question, _with_notes(notes_instructions(chosen), context))
     if error:
         return Answer(note + UNAVAILABLE_TEXT.get(error, FAILED_TEXT), model or "Not connected", AI_UNAVAILABLE,
                       "not answered: AI tutor unavailable", used_ai=error != NOT_CONFIGURED, problem=problem)
     answer = remove_forged_lines(answer)
-    findings = check_claims(answer)
+    findings = _findings(answer)
     rewritten = False
     if findings:
         # Asked once more, told exactly which sentence was wrong and why. If the AI can't be reached, or still says
@@ -133,7 +133,7 @@ def make_answer(question: str, tutor=ask_tutor, ai_allowed: bool = True, history
         again, model_again, error_again = tutor(question, _with_notes(notes_instructions(chosen, findings), context))
         if not error_again:
             answer, model, rewritten = remove_forged_lines(again), model_again, True
-            findings = check_claims(answer)
+            findings = _findings(answer)
     # Units are tidied again after streamlit_math: "m s\(^{-1}\)" only becomes "m s$^{-1}$" there (live run, 19 Nov).
     text = note + _school_units(streamlit_math(tidy_text(answer)))
     sums_note = arithmetic_note(answer)   # a sum the AI got wrong, worked out by code (physicsmind/arithmetic.py)
@@ -150,13 +150,27 @@ def make_answer(question: str, tutor=ask_tutor, ai_allowed: bool = True, history
         text += ("\n\n*✅ PhysicsMind's checked result for this problem: "
                  + checked_summary(problem, reading, solution).split("Results: ", 1)[1]
                  + " Any other number in the reply above comes from the AI and is not checked.*")
-    verification = f"{AI_VERIFICATION}; {notes_label(chosen)}"
+    verification = f"{AI_VERIFICATION}; {notes_label(chosen)}" if NOTES_FOR_STUDENTS else AI_VERIFICATION
     if rewritten:
         verification += "; rewritten once after a known wrong claim"
     return Answer(text, model or "unknown", AI_TUTOR, verification, used_ai=True, problem=new_problem)
 
 
 AI_VERIFICATION = "LLM response; not independently verified"
+
+# Explanation notes for students: OFF (owner's decision, 4 Dec 2026). The notes are drafts that no teacher has
+# reviewed, and the runs so far (evals/conversation-review-2026-11-21.md) were not set up to show whether AI answers
+# are better with or without them. While off, no note is sent to the AI and no note text is shown to the student.
+# The safeguards that are not notes stay on: lines that fake PhysicsMind's checked marks are removed, and an answer
+# whose wording matches CLAIMS_CHECKED (a claim to be checked by PhysicsMind) is corrected.
+NOTES_FOR_STUDENTS = False
+
+
+def _findings(answer: str) -> list:
+    """Sentences to correct under an AI answer: every known wrong claim when the notes are on; otherwise only a
+    claim that the answer was checked by PhysicsMind."""
+    found = check_claims(answer)
+    return found if NOTES_FOR_STUDENTS else [f for f in found if f.correction == CHECKED_CORRECTION]
 
 
 def _with_notes(instructions: str, context: list[dict]) -> list[dict]:

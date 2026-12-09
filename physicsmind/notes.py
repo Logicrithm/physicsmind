@@ -153,8 +153,11 @@ def remove_forged_lines(text: str) -> str:
 
 
 def correction_note(findings: list[Finding]) -> str:
-    """The line shown under an AI answer that still says a known wrong thing after the second try."""
-    lines = [f"⚠️ PhysicsMind's notes: {f.line()}" for f in findings]
+    """The line shown under an AI answer that still says a known wrong thing after the second try. A claim to be
+    checked by PhysicsMind is found by code, not by the notes, so its line does not mention the notes (the notes are
+    off for students, owner 4 Dec 2026)."""
+    lines = [f"⚠️ PhysicsMind: {f.line()}" if f.correction == CHECKED_CORRECTION
+             else f"⚠️ PhysicsMind's notes: {f.line()}" for f in findings]
     return "*" + "*\n\n*".join(lines) + "*"
 
 

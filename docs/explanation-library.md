@@ -1,7 +1,10 @@
 # Reviewed explanation notes (design, 19 Nov 2026)
 
-Status: **built on dev, not released. Every note is a DRAFT written by the AI developer from NCERT and OpenStax.
-No teacher has reviewed any note yet.** The app says "draft notes" until a teacher signs a note off (see "Review").
+Status: **in the code but OFF for students in the 0.5 release (`NOTES_FOR_STUDENTS = False` in
+`physicsmind/answer.py`). Every note is an unreviewed DRAFT written by the AI developer from NCERT and OpenStax.
+No teacher has reviewed any note yet.** While the notes are off, no note is sent to the AI, no note text or "draft
+notes" label is shown to students, and notes-based corrections for known wrong claims are disabled (see "In the 0.5
+release" below). The design below describes how the notes work when they are switched on.
 
 ## Why
 
@@ -47,9 +50,10 @@ the examples to use, and checking its answer for the known wrong claims*.
    - if it still says it (or the AI is unavailable), the student sees the answer with a correction line under it
      taken from the note: "⚠️ PhysicsMind's notes: the reply above says … That's not right: …".
    A forged checked-result line is always removed by code.
-4. **Labels.** The caption under every AI answer still says "not independently verified", and now also names the
-   notes used ("guided by PhysicsMind's draft notes on orbits") or says none covered the question. Checked solver
-   results stay separate and are the only ones labelled "checked".
+4. **Labels.** The caption under every AI answer still says "not independently verified". When the notes are on,
+   it also names the notes used ("guided by PhysicsMind's draft notes on orbits") or says none covered the
+   question; while they are off (0.5), it says only "not independently verified". Checked solver results stay
+   separate and are the only ones labelled "checked".
 
 ## What this does and does not guarantee
 
@@ -82,3 +86,26 @@ trap-question answers, but new, mostly milder mistakes appeared at about the sam
 seven), mostly about orbits. So notes and checks remove known errors; they don't make AI explanations dependable.
 The open question is whether, for the most common school concepts, students should be shown the reviewed
 explanation itself instead of an AI answer guided by it.
+
+## In the 0.5 release (8 Dec 2026)
+
+The notes are OFF for students (owner's decision, 4 Dec 2026) because no teacher has reviewed them and the runs
+so far were not set up to show whether AI answers are better with them. They stay in the code, unreviewed and
+marked as drafts, so they can be reviewed and switched on later. With them off, these checks still run, all of
+them code only and none based on the notes:
+
+- A line in an AI answer that fakes PhysicsMind's checked marks (✅, 🔢, ⚠️, "[Checked by") is removed.
+- An answer that claims, in the usual words, to have been checked by PhysicsMind gets a ⚠️ line saying it was not.
+- A plain sum the AI wrote that works out differently gets a 🔢 line (`physicsmind/arithmetic.py`).
+
+Nothing else in an AI answer is checked. **Known limitation of unverified AI answers:** a real-AI test of the 0.5
+candidate (8 Dec 2026), answering "Why is the sky blue?", said light at 450 nm is scattered "about ten times"
+more strongly than light at 650 nm. Scattering by air molecules goes as 1/λ⁴, so the true ratio is
+(650/450)⁴ ≈ 4.4. The same error is in the saved runs of 19 Nov 2026. PhysicsMind 0.5 does not check or
+correct a comparison stated in words like this: no code check for it is included in this release, and the
+explanation notes are off. Only if the AI writes the sum out ("(650/450)⁴ ≈ 10") does the sum check above catch
+it. Like every AI answer, including its numbers, such an answer is labelled "not independently verified".
+
+The saved transcripts and their reviews (`evals/conversation-run-*.md`, `evals/conversation-review-*.md`) and
+the review sheet (`docs/explanation-notes-review.md`) are kept as the record of why the notes were written and
+why they are off; `tests/test_notes.py` reads the transcripts.

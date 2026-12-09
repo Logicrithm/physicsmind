@@ -150,7 +150,7 @@ How today's design fits, and what it will need:
     a school student.
   - Idea answers sometimes end with a bold "Answer:" line copied from the calculation format.
 
-## 0.5.0 (on dev, not released): learning through a conversation (19 Nov 2026)
+## 0.5.0 (release candidate on branch `r1-0.5`, not released): learning through a conversation (19 Nov 2026)
 
 Built to `docs/plan-0.5.md` with the owner's decisions ("what if" moved to 0.6). Not on the live site.
 
@@ -194,7 +194,19 @@ Known limitations of 0.5.0:
 - The daily allowance counter lives in the app's memory; a reboot resets it.
 - "What if it were 30 m/s?" is answered by the AI, unchecked (0.6).
 
-### Explanation notes (on dev, not committed, 19-21 Nov 2026)
+### Explanation notes (built 19-21 Nov 2026; OFF for students since 4 Dec 2026)
+
+**Off for students (owner's decision, 4 Dec 2026).** The notes are unreviewed drafts: no teacher has reviewed
+them. The runs below were not set up to show whether AI answers are better with or without them; that comparison
+has not been done. While they are off, no note is sent to the AI, the caption under an AI answer is the plain "LLM
+response; not independently verified", and the notes-based corrections for known wrong claims are disabled: such an
+answer is not rewritten and gets no "⚠️ PhysicsMind's notes" line. The corrections that come from code stay on:
+lines that fake PhysicsMind's checked result are removed; an answer that claims, in the usual words, to be checked
+by PhysicsMind gets a "⚠️ PhysicsMind:" line saying it was not (a claim worded differently can be missed); and the
+sum check points out a plain sum that works out differently.
+The notes, their checks and their tests stay in the code behind one switch (`NOTES_FOR_STUDENTS` in
+`physicsmind/answer.py`). The 0.5 release candidate (8 Dec 2026): 411 tests passed, evaluation 140 / 140 with
+0 dangerous, 38 / 38 scripted turns offline. The rest of this section describes the notes when switched on.
 
 Design: `docs/explanation-library.md`. Notes: `physicsmind/data/notes.json` (9 concepts: acceleration, Newton's first
 law, Newton's third law, kinetic energy, heat and temperature, gravity and orbits, sound needing a medium,
@@ -271,8 +283,9 @@ Not yet verified or not fixed:
 - No image upload, broad RAG, simulations or adaptive learning yet.
 
 ## Next tasks
-**0.5.0 — built on `dev`, waiting for the owner's approval to release** (see the 0.5.0 section above). Release
-steps: merge `dev` into `main`, check the version label live, set `AI_QUESTIONS_PER_VISIT = "20"` in Secrets only for
+**0.5.0 — release candidate on branch `r1-0.5` (the 0.5 commits, explanation notes off, tests that never read a
+real `.env`), waiting for the owner's approval to release** (see the 0.5.0 section above). `dev` also holds
+unfinished 0.6 work, so it is not merged. Release steps: merge `r1-0.5` into `main`, check the version label live, set `AI_QUESTIONS_PER_VISIT = "20"` in Secrets only for
 the supervised student test (`docs/student-test-0.5.md`), and back to `"10"` afterwards.
 
 Measured on 19 Nov 2026 (`evals/conversation-review-2026-11-19.md`): 1,338 tokens per AI answer on average (the

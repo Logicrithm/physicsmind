@@ -197,10 +197,9 @@ def test_explain_that_more_simply_sends_the_earlier_explanation():
     chat.say("What is kinetic energy?")
     chat.say("Can you explain that more simply?")
     question, history = tutor.calls[-1]
-    # first PhysicsMind's notes on kinetic energy (physicsmind/notes.py), then the conversation
-    assert [m["role"] for m in history] == ["system", "user", "assistant"]
-    assert "NOTE: kinetic energy" in history[0]["content"]
-    assert history[1]["content"] == "What is kinetic energy?"
+    # the conversation only: PhysicsMind's notes are off for students (owner, 4 Dec 2026)
+    assert [m["role"] for m in history] == ["user", "assistant"]
+    assert history[0]["content"] == "What is kinetic energy?"
 
 
 def test_a_checked_result_reaches_the_ai_as_a_labelled_summary_and_stays_under_the_reply():
@@ -326,10 +325,11 @@ def test_a_long_wait_is_not_retried(monkeypatch):
 # --- In the real app: isolation between visitors, and New chat ---
 
 @pytest.fixture
-def fake_ai(monkeypatch):
+def fake_ai(monkeypatch, own_env):
     """Every AI call made by the app goes here instead of the internet, and is recorded."""
     from openai.resources.chat import completions
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    own_env.write_text("GROQ_API_KEY=test-key\n", encoding="utf-8")   # the fake key counts as PhysicsMind's own
     sent = []
 
     def create(self, **request):
@@ -360,8 +360,8 @@ def test_new_chat_clears_the_conversation(fake_ai):
     app = AppTest.from_file(APP, default_timeout=60).run()
     _ask(app, "What is kinetic energy?")
     _ask(app, "Can you explain that more simply?")
-    # instructions, PhysicsMind's notes on kinetic energy, then the conversation
-    assert [m["role"] for m in fake_ai[-1]] == ["system", "system", "user", "assistant", "user"]
+    # instructions, then the conversation (PhysicsMind's notes are off for students, owner 4 Dec 2026)
+    assert [m["role"] for m in fake_ai[-1]] == ["system", "user", "assistant", "user"]
     next(b for b in app.button if "New chat" in b.label).click().run()
     _ask(app, "Can you explain that more simply?")
     assert [m["role"] for m in fake_ai[-1]] == ["system", "user"]
